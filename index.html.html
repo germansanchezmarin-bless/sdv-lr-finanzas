@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finanzas Iglesia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1976a8;--primary-light:#daeef9;--primary-dark:#0d5c84;
+  --sky:#87ceeb;--sky-light:#e8f6fd;--sky-mid:#b3dff0;
+  --success:#2e7d32;--success-light:#e8f5e9;
+  --warning:#f57c00;--warning-light:#fff3e0;
+  --danger:#c62828;--danger-light:#ffebee;
+  --muted:#78909c;--border:rgba(25,118,168,0.18);
+  --bg:#fff;--bg2:#edf6fb;--text:#0d2d3d;--text2:#546e7a;
+  --gold:#c9a84c;
+}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--bg2);color:var(--text);min-height:100vh}
+
+/* ---- SPLASH ---- */
+#splash-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;background:linear-gradient(160deg,#0d5c84 0%,#1976a8 45%,#87ceeb 100%);
+  position:fixed;inset:0;z-index:9999;transition:opacity .6s;
+}
+.splash-cross{font-size:60px;color:rgba(255,255,255,.25);position:absolute;top:24px;right:32px;pointer-events:none}
+.splash-logo-wrap{
+  width:130px;height:130px;border-radius:50%;border:4px solid rgba(255,255,255,.6);
+  background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;
+  margin-bottom:22px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.18);
+}
+.splash-logo-wrap img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.splash-logo-placeholder{font-size:64px;color:rgba(255,255,255,.85)}
+.splash-title{font-size:26px;font-weight:700;color:#fff;text-align:center;letter-spacing:.04em;margin-bottom:6px}
+.splash-sub{font-size:14px;color:rgba(255,255,255,.75);text-align:center;margin-bottom:32px}
+.splash-verse{font-size:13px;color:rgba(255,255,255,.6);font-style:italic;text-align:center;max-width:320px;margin-bottom:28px;line-height:1.5}
+.splash-btn{background:#fff;color:var(--primary-dark);border:none;border-radius:28px;padding:14px 40px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.15);transition:all .15s;font-family:inherit}
+.splash-btn:hover{background:var(--sky-light);transform:translateY(-1px)}
+
+/* ---- LOGIN ---- */
+#login-screen{display:none;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(160deg,#0d5c84 0%,#1976a8 45%,#87ceeb 100%)}
+.login-card{
+  background:#fff;border:1.5px solid var(--sky-mid);border-radius:20px;
+  padding:44px 38px;width:100%;max-width:400px;text-align:center;
+  box-shadow:0 8px 40px rgba(13,45,61,.18);position:relative;overflow:hidden;
+}
+.login-card::before{content:'✝';position:absolute;top:-10px;right:20px;font-size:120px;color:var(--primary-light);pointer-events:none;line-height:1}
+.login-logo-wrap{width:88px;height:88px;border-radius:50%;border:3px solid var(--sky-mid);background:var(--sky-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;overflow:hidden}
+.login-logo-wrap img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.login-cross-icon{font-size:44px;color:var(--primary)}
+.login-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--text2);margin-bottom:6px}
+.login-user-select{width:100%;margin-bottom:12px}
+.login-card input,.login-card select{width:100%;padding:11px 14px;border:1.5px solid var(--sky-mid);border-radius:10px;font-size:15px;background:#fff;color:var(--text);outline:none;margin-bottom:10px;font-family:inherit}
+.login-card input:focus,.login-card select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(25,118,168,.12)}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.login-btn:hover{opacity:.9;transform:translateY(-1px)}
+.login-error{color:var(--danger);font-size:13px;margin-top:8px;display:none}
+.change-pass-link{font-size:12px;color:var(--primary);cursor:pointer;margin-top:12px;display:block;text-decoration:underline}
+.login-verse{font-size:11px;color:var(--text2);font-style:italic;margin-top:16px;line-height:1.5}
+
+/* ---- APP ---- */
+#app-screen{display:none;min-height:100vh}
+.nav{
+  display:flex;gap:4px;padding:10px 14px;
+  background:linear-gradient(90deg,var(--primary-dark) 0%,var(--primary) 100%);
+  position:sticky;top:0;z-index:10;flex-wrap:wrap;align-items:center;
+  border-bottom:2px solid var(--sky);
+  box-shadow:0 2px 12px rgba(13,45,61,.15);
+}
+.nav-left{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav-btn{padding:7px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);cursor:pointer;font-size:12px;font-weight:600;color:rgba(255,255,255,.85);transition:all .15s;white-space:nowrap;font-family:inherit}
+.nav-btn.active,.nav-btn:hover{background:rgba(255,255,255,.25);color:#fff;border-color:rgba(255,255,255,.6)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-logo{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.5)}
+.nav-logo-cross{font-size:22px;color:rgba(255,255,255,.7)}
+.nav-iglesia{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap}
+.nav-user{font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap}
+.logout-btn{padding:5px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);cursor:pointer;font-size:12px;color:rgba(255,255,255,.85);font-family:inherit}
+.logout-btn:hover{background:rgba(220,50,50,.35);color:#fff;border-color:rgba(220,80,80,.7)}
+.section{display:none;padding:20px 16px;max-width:1100px;margin:0 auto}
+.section.active{display:block}
+.page-title{font-size:20px;font-weight:700;color:var(--primary-dark);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.page-title::before{content:'✦';color:var(--gold);font-size:14px}
+.card{background:#fff;border:1.5px solid var(--sky-mid);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(25,118,168,.06)}
+.card-title{font-size:11px;font-weight:700;color:var(--primary-dark);margin-bottom:14px;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';display:inline-block;width:3px;height:13px;background:var(--primary);border-radius:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;color:var(--text2);font-weight:600}
+.form-group input,.form-group select,.form-group textarea{border:1.5px solid var(--sky-mid);border-radius:9px;padding:9px 11px;font-size:14px;background:#fff;color:var(--text);outline:none;width:100%;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(25,118,168,.1)}
+.btn{padding:9px 18px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{opacity:.88}
+.btn-pdf{background:linear-gradient(135deg,#c62828,#e53935);color:#fff}
+.btn-pdf:hover{opacity:.88}
+.btn-print{background:linear-gradient(135deg,#00838f,#00acc1);color:#fff}
+.btn-print:hover{opacity:.88}
+.btn-outline{background:transparent;border:1.5px solid var(--sky-mid);color:var(--text2)}
+.btn-outline:hover{background:var(--sky-light)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-edit{background:var(--primary-light);color:var(--primary-dark);border:1.5px solid var(--sky-mid)}
+.btn-edit:hover{background:var(--sky-mid)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.metric{background:linear-gradient(135deg,var(--sky-light),#fff);border:1.5px solid var(--sky-mid);border-radius:10px;padding:14px}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.metric-value{font-size:20px;font-weight:700}
+.metric-value.green{color:var(--success)}.metric-value.red{color:var(--danger)}.metric-value.blue{color:var(--primary-dark)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 10px;border-bottom:2px solid var(--sky-mid);color:var(--primary-dark);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--sky-light)}
+td{padding:9px 10px;border-bottom:1px solid var(--sky-light);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--sky-light)}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-green{background:var(--success-light);color:var(--success)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-blue{background:var(--primary-light);color:var(--primary-dark)}
+.badge-amber{background:var(--warning-light);color:var(--warning)}
+.badge-gray{background:var(--bg2);color:var(--text2)}
+.tag-transfer{background:var(--primary-light);color:var(--primary-dark);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+.tag-cash{background:var(--success-light);color:var(--success);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+.fiel-num{font-weight:700;color:var(--primary-dark);background:var(--primary-light);padding:2px 8px;border-radius:6px;font-size:12px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end}
+.filter-row .form-group{flex:1;min-width:110px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2);font-size:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0d2d3d;color:#fff;padding:10px 22px;border-radius:12px;font-size:13px;z-index:999;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;border:1px solid var(--sky-mid)}
+.toast.show{opacity:1}
+.divider{height:1px;background:var(--sky-mid);margin:14px 0}
+.logo-preview{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--sky-mid)}
+.logo-placeholder{width:72px;height:72px;border-radius:50%;background:var(--sky-light);border:2px dashed var(--sky-mid);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;color:var(--primary)}
+.chart-container{position:relative;width:100%;height:260px}
+.chart-container-sm{position:relative;width:100%;height:200px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.stats-grid{grid-template-columns:1fr}}
+.budget-bar{height:8px;border-radius:4px;background:var(--sky-light);overflow:hidden;margin-top:6px}
+.budget-fill{height:100%;border-radius:4px;transition:width .4s}
+.budget-ok{background:var(--success)}.budget-warn{background:var(--warning)}.budget-over{background:var(--danger)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,45,61,.5);z-index:100;align-items:center;justify-content:center;overflow-y:auto;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:520px;margin:auto;border:1.5px solid var(--sky-mid);box-shadow:0 12px 40px rgba(13,45,61,.18)}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:18px;color:var(--primary-dark);display:flex;align-items:center;gap:8px}
+.tags-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag-item{display:flex;align-items:center;gap:4px;background:var(--sky-light);border:1px solid var(--sky-mid);border-radius:20px;padding:4px 10px;font-size:12px}
+.tag-item button{background:none;border:none;cursor:pointer;color:var(--danger);font-size:14px;line-height:1;padding:0 2px}
+/* Rol badge */
+.role-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.role-admin{background:#1976a8;color:#fff}
+.role-tesorero{background:#2e7d32;color:#fff}
+.role-visor{background:#78909c;color:#fff}
+/* Decorative divider */
+.cross-divider{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:12px;margin:12px 0}
+.cross-divider::before,.cross-divider::after{content:'';flex:1;height:1px;background:var(--sky-mid)}
+/* Permission denied */
+.perm-denied{background:var(--danger-light);border:1.5px solid #ffcdd2;border-radius:10px;padding:14px 18px;color:var(--danger);font-size:13px;font-weight:600;text-align:center}
+@media(max-width:520px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  .nav{padding:8px 10px}
+  .nav-btn{padding:6px 10px;font-size:11px}
+  .section{padding:16px 12px}
+}
+/* Page header decoration */
+.section-cross{float:right;font-size:32px;color:var(--primary-light);margin-left:10px;line-height:1}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash-screen">
+  <div class="splash-cross">✝</div>
+  <div class="splash-logo-wrap" id="splash-logo-wrap">
+    <div class="splash-logo-placeholder">✝</div>
+  </div>
+  <div class="splash-title" id="splash-title">SENDA DE VIDA LA RIOJA</div>
+  <div class="splash-sub">Sistema de Finanzas</div>
+  <div class="splash-verse">"El que siembra escasamente, también segará escasamente; y el que siembra generosamente, generosamente también segará." — 2 Cor 9:6</div>
+  <button class="splash-btn" onclick="showLoginFromSplash()">Ingresar al sistema</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none">
+  <div class="login-card">
+    <div class="login-logo-wrap" id="login-logo-wrap">
+      <div class="login-cross-icon">✝</div>
+    </div>
+    <div class="login-title" id="login-iglesia-name">SENDA DE VIDA LA RIOJA</div>
+    <div class="login-sub">Sistema de administración financiera</div>
+    <div class="cross-divider">Usuario</div>
+    <select id="login-user-select" style="width:100%;margin-bottom:10px">
+      <option value="">— Seleccioná tu usuario —</option>
+    </select>
+    <input type="password" id="login-pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">✝ Ingresar</button>
+    <div class="login-error" id="login-error">Usuario o contraseña incorrecta</div>
+    <div class="login-verse">"Fiel es el que os llama, el cual también lo hará." — 1 Ts 5:24</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <nav class="nav">
+    <div class="nav-left">
+      <button class="nav-btn active" onclick="showSection('inicio',this)">✝ Inicio</button>
+      <button class="nav-btn" onclick="showSection('fieles',this)" id="nav-btn-fieles">Fieles</button>
+      <button class="nav-btn" onclick="showSection('ingresos',this)">Ingresos</button>
+      <button class="nav-btn" onclick="showSection('egresos',this)">Egresos</button>
+      <button class="nav-btn" onclick="showSection('reportes',this)" id="nav-btn-reportes">Reportes</button>
+      <button class="nav-btn" onclick="showSection('estadisticas',this)">📊 Estadísticas</button>
+      <button class="nav-btn" onclick="showSection('caja',this)">Caja</button>
+      <button class="nav-btn" onclick="showSection('config',this)" id="nav-btn-config">Configuración</button>
+      <button class="nav-btn" onclick="showSection('usuarios',this)" id="nav-btn-usuarios">👤 Usuarios</button>
+    </div>
+    <div class="nav-right">
+      <div id="nav-logo-wrap"></div>
+      <span class="nav-iglesia" id="nav-name"></span>
+      <span class="nav-user" id="nav-user-label"></span>
+      <button class="logout-btn" onclick="doLogout()">Salir</button>
+    </div>
+  </nav>
+
+  <!-- INICIO -->
+  <div id="sec-inicio" class="section active">
+    <div class="section-cross">✝</div>
+    <p class="page-title">Panel general</p>
+    <div class="metric-grid" id="metrics-inicio"></div>
+    <div class="card">
+      <div class="card-title">Últimos movimientos</div>
+      <div class="table-wrap"><table id="tbl-ultimos"><thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Medio</th><th>Monto</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Balance últimos 6 meses — <span id="mes-actual-label"></span></div>
+      <div id="chart-bar" style="padding:8px 0"></div>
+    </div>
+  </div>
+
+  <!-- FIELES -->
+  <div id="sec-fieles" class="section">
+    <div class="section-header">
+      <p class="page-title" style="margin:0">Registro de fieles</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-print btn-sm" onclick="imprimirFieles()">🖨 Imprimir / PDF</button>
+        <button class="btn btn-primary" onclick="checkPermAndDo('alta',()=>toggleEl('form-fiel'))">+ Nuevo fiel</button>
+      </div>
+    </div>
+    <div id="form-fiel" class="card" style="display:none">
+      <div class="card-title">Registrar fiel</div>
+      <div class="grid2">
+        <div class="form-group"><label>Número confidencial *</label><input type="number" id="f-num" placeholder="001"></div>
+        <div class="form-group"><label>Nombre completo *</label><input type="text" id="f-nombre"></div>
+        <div class="form-group"><label>DNI</label><input type="text" id="f-dni" placeholder="Nro. de documento"></div>
+        <div class="form-group"><label>Teléfono</label><input type="text" id="f-tel" placeholder="+54..."></div>
+        <div class="form-group"><label>Email</label><input type="email" id="f-email"></div>
+        <div class="form-group"><label>Dirección</label><input type="text" id="f-dir" placeholder="Calle y número"></div>
+        <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="f-nacimiento"></div>
+        <div class="form-group"><label>Fecha de ingreso</label><input type="date" id="f-ingreso"></div>
+        <div class="form-group"><label>Estado</label>
+          <select id="f-estado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option><option value="visita">Visita</option></select>
+        </div>
+        <div class="form-group"><label>Ministerio / área</label><select id="f-ministerio"><option value="">— Sin ministerio —</option></select></div>
+        <div class="form-group"><label>Compromiso de diezmo</label>
+          <select id="f-compromiso"><option value="">— Sin compromiso —</option><option value="mensual">Mensual</option><option value="quincenal">Quincenal</option><option value="semanal">Semanal</option></select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px"><label>Notas internas</label><textarea id="f-notas" rows="2" placeholder="Observaciones confidenciales..."></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="guardarFiel()">Guardar fiel</button>
+        <button class="btn btn-outline" onclick="toggleEl('form-fiel')">Cancelar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="filter-row">
+        <div class="form-group" style="flex:2"><label>Buscar por nombre, número o DNI</label><input type="text" id="buscar-fiel" placeholder="Nombre, Nro. o DNI..." oninput="renderFieles()"></div>
+        <div class="form-group"><label>Estado</label>
+          <select id="fil-f-estado" onchange="renderFieles()"><option value="">Todos</option><option value="activo">Activo</option><option value="inactivo">Inactivo</option><option value="visita">Visita</option></select>
+        </div>
+        <div class="form-group"><label>Ministerio</label>
+          <select id="fil-f-min" onchange="renderFieles()"><option value="">Todos</option></select>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Nro.</th><th>Nombre</th><th>DNI</th><th>Estado</th><th>Ministerio</th><th>Tel.</th><th>Total aportado</th><th>Acciones</th></tr></thead><tbody id="tbody-fieles"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- INGRESOS -->
+  <div id="sec-ingresos" class="section">
+    <div class="section-header">
+      <p class="page-title" style="margin:0">Ingresos</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-print btn-sm" onclick="imprimirIngresos()">🖨 Imprimir / PDF</button>
+        <button class="btn btn-primary" onclick="checkPermAndDo('alta',()=>toggleEl('form-ingreso'))">+ Nuevo ingreso</button>
+      </div>
+    </div>
+    <div id="form-ingreso" class="card" style="display:none">
+      <div class="card-title">Registrar ingreso</div>
+      <div class="grid2">
+        <div class="form-group"><label>Fecha *</label><input type="date" id="i-fecha"></div>
+        <div class="form-group"><label>Tipo *</label><select id="i-tipo"></select></div>
+        <div class="form-group"><label>Medio de pago *</label>
+          <select id="i-medio">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="cheque">Cheque</option>
+            <option value="debito">Débito automático</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Monto ($) *</label><input type="number" id="i-monto" placeholder="0.00" step="0.01"></div>
+        <div class="form-group"><label>Fiel (número)</label><input type="number" id="i-fiel" placeholder="Nro. confidencial"></div>
+        <div class="form-group"><label>Comprobante / referencia</label><input type="text" id="i-comp" placeholder="Nro. de comprobante"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Descripción</label><input type="text" id="i-desc" placeholder="Detalle del ingreso"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="guardarIngreso()">Guardar ingreso</button>
+        <button class="btn btn-outline" onclick="toggleEl('form-ingreso')">Cancelar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="filter-row">
+        <div class="form-group"><label>Mes</label><select id="fil-i-mes" onchange="renderIngresos()"><option value="">Todos</option></select></div>
+        <div class="form-group"><label>Tipo</label><select id="fil-i-tipo" onchange="renderIngresos()"><option value="">Todos</option></select></div>
+        <div class="form-group"><label>Medio</label>
+          <select id="fil-i-medio" onchange="renderIngresos()">
+            <option value="">Todos</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option>
+            <option value="cheque">Cheque</option><option value="debito">Débito</option>
+          </select>
+        </div>
+      </div>
+      <div id="resumen-ing" style="margin-bottom:12px"></div>
+      <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Fiel</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th><th>Acciones</th></tr></thead><tbody id="tbody-ingresos"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- EGRESOS -->
+  <div id="sec-egresos" class="section">
+    <div class="section-header">
+      <p class="page-title" style="margin:0">Egresos</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-print btn-sm" onclick="imprimirEgresos()">🖨 Imprimir / PDF</button>
+        <button class="btn btn-primary" onclick="checkPermAndDo('alta',()=>toggleEl('form-egreso'))">+ Nuevo egreso</button>
+      </div>
+    </div>
+    <div id="form-egreso" class="card" style="display:none">
+      <div class="card-title">Registrar egreso</div>
+      <div class="grid2">
+        <div class="form-group"><label>Fecha *</label><input type="date" id="e-fecha"></div>
+        <div class="form-group"><label>Categoría *</label><select id="e-cat"></select></div>
+        <div class="form-group"><label>Medio de pago *</label>
+          <select id="e-medio">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="cheque">Cheque</option>
+            <option value="tarjeta">Tarjeta</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Monto ($) *</label><input type="number" id="e-monto" placeholder="0.00" step="0.01"></div>
+        <div class="form-group"><label>Beneficiario / proveedor</label><input type="text" id="e-benef" placeholder="A quién se pagó"></div>
+        <div class="form-group"><label>Comprobante / factura</label><input type="text" id="e-comp" placeholder="Nro. de factura"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Descripción</label><input type="text" id="e-desc" placeholder="Detalle del egreso"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="guardarEgreso()">Guardar egreso</button>
+        <button class="btn btn-outline" onclick="toggleEl('form-egreso')">Cancelar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="filter-row">
+        <div class="form-group"><label>Mes</label><select id="fil-e-mes" onchange="renderEgresos()"><option value="">Todos</option></select></div>
+        <div class="form-group"><label>Categoría</label><select id="fil-e-cat" onchange="renderEgresos()"><option value="">Todas</option></select></div>
+        <div class="form-group"><label>Medio</label>
+          <select id="fil-e-medio" onchange="renderEgresos()">
+            <option value="">Todos</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option>
+            <option value="cheque">Cheque</option><option value="tarjeta">Tarjeta</option>
+          </select>
+        </div>
+      </div>
+      <div id="resumen-egr" style="margin-bottom:12px"></div>
+      <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Beneficiario</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th><th>Acciones</th></tr></thead><tbody id="tbody-egresos"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- REPORTES -->
+  <div id="sec-reportes" class="section">
+    <p class="page-title">Reportes</p>
+    <div class="card">
+      <div class="card-title">Parámetros del informe</div>
+      <div class="grid3">
+        <div class="form-group"><label>Tipo de reporte</label>
+          <select id="rep-tipo" onchange="generarReporte()">
+            <option value="general">General (ingresos + egresos)</option>
+            <option value="ingresos">Solo ingresos</option>
+            <option value="egresos">Solo egresos</option>
+            <option value="fieles">Por fiel</option>
+            <option value="cat_egreso">Por categoría de egreso</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Período</label>
+          <select id="rep-periodo" onchange="actualizarFiltrosPeriodo()">
+            <option value="mensual">Mensual</option>
+            <option value="anual">Anual</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Año *</label><select id="rep-anio" onchange="generarReporte()"></select></div>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <div class="form-group" id="rep-mes-wrap"><label>Mes</label><select id="rep-mes" onchange="generarReporte()"><option value="">— Balance anual —</option></select></div>
+        <div class="form-group"><label>Filtrar por fiel (nro.)</label><input type="number" id="rep-fiel" placeholder="Nro. confidencial" oninput="generarReporte()"></div>
+        <div class="form-group" id="rep-cat-wrap" style="display:none"><label>Categoría de egreso</label><select id="rep-cat-egreso" onchange="generarReporte()"><option value="">Todas</option></select></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="generarReporte()">Actualizar reporte</button>
+        <button class="btn btn-success" onclick="exportarExcel()">⬇ Excel (.xlsx)</button>
+        <button class="btn btn-pdf" onclick="exportarPDF()">⬇ PDF / Imprimir</button>
+      </div>
+    </div>
+    <div id="reporte-output"></div>
+  </div>
+
+  <!-- ESTADÍSTICAS -->
+  <div id="sec-estadisticas" class="section">
+    <div class="section-header" style="margin-bottom:0">
+      <p class="page-title" style="margin:0">📊 Estadísticas financieras</p>
+      <button class="btn btn-print btn-sm" onclick="imprimirEstadisticas()">🖨 Imprimir / PDF</button>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="filter-row" style="margin-bottom:0">
+        <div class="form-group"><label>Año</label><select id="est-anio" onchange="renderEstadisticas()"></select></div>
+        <div class="form-group"><label>Mes (vacío = todo el año)</label><select id="est-mes" onchange="renderEstadisticas()"><option value="">— Año completo —</option></select></div>
+      </div>
+    </div>
+    <div class="metric-grid" id="est-metrics"></div>
+    <div class="stats-grid">
+      <div class="card"><div class="card-title">Ingresos vs Egresos por mes</div><div class="chart-container"><canvas id="chart-ing-egr"></canvas></div></div>
+      <div class="card"><div class="card-title">Distribución de ingresos por tipo</div><div class="chart-container"><canvas id="chart-ing-tipo"></canvas></div></div>
+      <div class="card"><div class="card-title">Distribución de egresos por categoría</div><div class="chart-container"><canvas id="chart-egr-cat"></canvas></div></div>
+      <div class="card"><div class="card-title">Evolución del balance acumulado</div><div class="chart-container"><canvas id="chart-balance"></canvas></div></div>
+    </div>
+    <div class="card"><div class="card-title">Medio de pago — Ingresos</div><div class="stats-grid"><div class="chart-container-sm"><canvas id="chart-medio-ing"></canvas></div><div id="est-medio-ing-tabla" style="padding:8px"></div></div></div>
+    <div class="card"><div class="card-title">Top 5 fieles aportantes</div><div id="est-top-fieles"></div></div>
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+        <span>Presupuesto mensual por categoría</span>
+        <button class="btn btn-sm btn-primary" onclick="checkPermAndDo('config',()=>toggleEl('form-presupuesto'))">+ Editar</button>
+      </div>
+      <div id="form-presupuesto" style="display:none;margin-bottom:16px">
+        <div class="grid2" id="presupuesto-inputs"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="guardarPresupuesto()">Guardar presupuesto</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleEl('form-presupuesto')">Cerrar</button>
+        </div>
+      </div>
+      <div id="est-presupuesto"></div>
+    </div>
+  </div>
+
+  <!-- CAJA -->
+  <div id="sec-caja" class="section">
+    <p class="page-title">Caja</p>
+    <div class="card">
+      <div class="filter-row" style="align-items:flex-end;margin-bottom:0">
+        <div class="form-group">
+          <label>Modo de vista</label>
+          <select id="caja-modo" onchange="renderCaja()">
+            <option value="dia">Por día</option>
+            <option value="periodo">Por período</option>
+          </select>
+        </div>
+        <div class="form-group" id="caja-wrap-fecha"><label>Fecha</label><input type="date" id="caja-fecha" onchange="renderCaja()"></div>
+        <div class="form-group" id="caja-wrap-desde" style="display:none"><label>Desde</label><input type="date" id="caja-desde" onchange="renderCaja()"></div>
+        <div class="form-group" id="caja-wrap-hasta" style="display:none"><label>Hasta</label><input type="date" id="caja-hasta" onchange="renderCaja()"></div>
+        <div>
+          <button class="btn btn-pdf btn-sm" onclick="imprimirCaja()">🖨 Imprimir / PDF</button>
+        </div>
+      </div>
+    </div>
+    <div id="caja-output"></div>
+  </div>
+
+  <!-- CONFIGURACIÓN -->
+  <div id="sec-config" class="section">
+    <p class="page-title">Configuración</p>
+    <div class="card">
+      <div class="card-title">Datos de la iglesia</div>
+      <div class="grid2">
+        <div class="form-group"><label>Nombre de la iglesia</label><input type="text" id="cfg-nombre" placeholder="Iglesia Bautista..."></div>
+        <div class="form-group"><label>Dirección</label><input type="text" id="cfg-dir" placeholder="Calle 123, Ciudad"></div>
+        <div class="form-group"><label>Teléfono</label><input type="text" id="cfg-tel" placeholder="+54 ..."></div>
+        <div class="form-group"><label>Email</label><input type="email" id="cfg-email"></div>
+        <div class="form-group"><label>CUIT / RUT (opcional)</label><input type="text" id="cfg-cuit" placeholder="30-..."></div>
+      </div>
+      <div class="form-group" style="margin-top:12px">
+        <label>Logo de la iglesia (aparece en splash, login y reportes PDF)</label>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+          <div id="logo-preview-wrap"><div class="logo-placeholder" onclick="document.getElementById('logo-input').click()">✝</div></div>
+          <div>
+            <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="cargarLogo(event)">
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('logo-input').click()">Subir logo</button>
+            <button class="btn btn-sm btn-danger" style="margin-left:8px" onclick="eliminarLogo()">Quitar logo</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="guardarConfig()">Guardar datos</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ministerios</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Agregá o eliminá ministerios. Se usan en el registro de fieles.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <input type="text" id="new-ministerio" placeholder="Nombre del ministerio" style="flex:1;padding:8px 12px;border:1.5px solid var(--sky-mid);border-radius:9px;font-size:14px;background:#fff;color:var(--text);font-family:inherit;outline:none">
+        <button class="btn btn-primary btn-sm" onclick="agregarMinisterio()">+ Agregar</button>
+      </div>
+      <div class="tags-list" id="lista-ministerios"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Categorías de egreso</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Agregá o eliminá categorías.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <input type="text" id="new-cat-egreso" placeholder="Nombre de la categoría" style="flex:1;padding:8px 12px;border:1.5px solid var(--sky-mid);border-radius:9px;font-size:14px;background:#fff;color:var(--text);font-family:inherit;outline:none">
+        <button class="btn btn-primary btn-sm" onclick="agregarCatEgreso()">+ Agregar</button>
+      </div>
+      <div class="tags-list" id="lista-cat-egreso"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tipos de ingreso</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Agregá o eliminá tipos de ingreso.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <input type="text" id="new-tipo-ingreso" placeholder="Nombre del tipo" style="flex:1;padding:8px 12px;border:1.5px solid var(--sky-mid);border-radius:9px;font-size:14px;background:#fff;color:var(--text);font-family:inherit;outline:none">
+        <button class="btn btn-primary btn-sm" onclick="agregarTipoIngreso()">+ Agregar</button>
+      </div>
+      <div class="tags-list" id="lista-tipo-ingreso"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Datos</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Los datos se guardan en el navegador (localStorage). Exportá para hacer copia de seguridad.</p>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="exportarBackup()">⬇ Exportar copia de seguridad</button>
+        <button class="btn btn-outline" onclick="document.getElementById('backup-input').click()">⬆ Importar copia de seguridad</button>
+        <input type="file" id="backup-input" accept=".json" style="display:none" onchange="importarBackup(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- USUARIOS -->
+  <div id="sec-usuarios" class="section">
+    <div class="section-header">
+      <p class="page-title" style="margin:0">👤 Usuarios y permisos</p>
+      <button class="btn btn-primary" onclick="toggleEl('form-usuario')">+ Nuevo usuario</button>
+    </div>
+    <div id="form-usuario" class="card" style="display:none">
+      <div class="card-title">Crear usuario</div>
+      <div class="grid2">
+        <div class="form-group"><label>Nombre completo *</label><input type="text" id="u-nombre" placeholder="Ej: María García"></div>
+        <div class="form-group"><label>Nombre de usuario *</label><input type="text" id="u-user" placeholder="Ej: maria"></div>
+        <div class="form-group"><label>Contraseña *</label><input type="password" id="u-pass" placeholder="Mínimo 4 caracteres"></div>
+        <div class="form-group"><label>Rol / Permisos *</label>
+          <select id="u-rol">
+            <option value="admin">Administrador — acceso total</option>
+            <option value="tesorero">Tesorero — ingresos, egresos, reportes</option>
+            <option value="visor">Visor — solo lectura, sin editar ni eliminar</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:12px;background:var(--sky-light);border-radius:8px;font-size:12px;color:var(--text2)">
+        <b style="color:var(--primary-dark)">Permisos por rol:</b><br>
+        🔵 <b>Administrador:</b> acceso completo, gestión de usuarios y configuración.<br>
+        🟢 <b>Tesorero:</b> puede agregar, editar y eliminar ingresos/egresos/fieles y ver reportes. No gestiona usuarios.<br>
+        ⚪ <b>Visor:</b> solo puede ver datos, imprimir reportes. No puede agregar, editar ni eliminar.
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="guardarUsuario()">Crear usuario</button>
+        <button class="btn btn-outline" onclick="toggleEl('form-usuario')">Cancelar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Usuarios registrados</div>
+      <div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Acciones</th></tr></thead><tbody id="tbody-usuarios"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL cambio contraseña -->
+<div id="modal-pass" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">🔒 Cambiar contraseña</div>
+    <div class="form-group" style="margin-bottom:12px"><label>Contraseña actual</label><input type="password" id="m-pass-actual"></div>
+    <div class="form-group" style="margin-bottom:12px"><label>Nueva contraseña</label><input type="password" id="m-pass-nueva"></div>
+    <div class="form-group" style="margin-bottom:16px"><label>Confirmar nueva</label><input type="password" id="m-pass-conf"></div>
+    <div id="m-pass-err" style="color:var(--danger);font-size:13px;margin-bottom:10px;display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="confirmarCambioPassModal()">Cambiar</button>
+      <button class="btn btn-outline" onclick="document.getElementById('modal-pass').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR INGRESO -->
+<div id="modal-edit-ing" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">✏️ Editar ingreso</div>
+    <input type="hidden" id="edit-ing-id">
+    <div class="grid2">
+      <div class="form-group"><label>Fecha *</label><input type="date" id="edit-ing-fecha"></div>
+      <div class="form-group"><label>Tipo *</label><select id="edit-ing-tipo"></select></div>
+      <div class="form-group"><label>Medio de pago *</label>
+        <select id="edit-ing-medio">
+          <option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option>
+          <option value="cheque">Cheque</option><option value="debito">Débito automático</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Monto ($) *</label><input type="number" id="edit-ing-monto" step="0.01"></div>
+      <div class="form-group"><label>Fiel (número)</label><input type="number" id="edit-ing-fiel"></div>
+      <div class="form-group"><label>Comprobante</label><input type="text" id="edit-ing-comp"></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Descripción</label><input type="text" id="edit-ing-desc"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="confirmarEditIngreso()">Guardar cambios</button>
+      <button class="btn btn-outline" onclick="document.getElementById('modal-edit-ing').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR EGRESO -->
+<div id="modal-edit-egr" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">✏️ Editar egreso</div>
+    <input type="hidden" id="edit-egr-id">
+    <div class="grid2">
+      <div class="form-group"><label>Fecha *</label><input type="date" id="edit-egr-fecha"></div>
+      <div class="form-group"><label>Categoría *</label><select id="edit-egr-cat"></select></div>
+      <div class="form-group"><label>Medio de pago *</label>
+        <select id="edit-egr-medio">
+          <option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option>
+          <option value="cheque">Cheque</option><option value="tarjeta">Tarjeta</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Monto ($) *</label><input type="number" id="edit-egr-monto" step="0.01"></div>
+      <div class="form-group"><label>Beneficiario</label><input type="text" id="edit-egr-benef"></div>
+      <div class="form-group"><label>Comprobante</label><input type="text" id="edit-egr-comp"></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Descripción</label><input type="text" id="edit-egr-desc"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="confirmarEditEgreso()">Guardar cambios</button>
+      <button class="btn btn-outline" onclick="document.getElementById('modal-edit-egr').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR FIEL -->
+<div id="modal-edit-fiel" class="modal-overlay">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-title">✏️ Editar fiel</div>
+    <input type="hidden" id="edit-fiel-id">
+    <div class="grid2">
+      <div class="form-group"><label>Número *</label><input type="number" id="edit-fiel-num"></div>
+      <div class="form-group"><label>Nombre *</label><input type="text" id="edit-fiel-nombre"></div>
+      <div class="form-group"><label>DNI</label><input type="text" id="edit-fiel-dni"></div>
+      <div class="form-group"><label>Teléfono</label><input type="text" id="edit-fiel-tel"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="edit-fiel-email"></div>
+      <div class="form-group"><label>Dirección</label><input type="text" id="edit-fiel-dir"></div>
+      <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="edit-fiel-nacimiento"></div>
+      <div class="form-group"><label>Fecha de ingreso</label><input type="date" id="edit-fiel-ingreso"></div>
+      <div class="form-group"><label>Estado</label>
+        <select id="edit-fiel-estado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option><option value="visita">Visita</option></select>
+      </div>
+      <div class="form-group"><label>Ministerio</label><select id="edit-fiel-ministerio"><option value="">— Sin ministerio —</option></select></div>
+      <div class="form-group"><label>Compromiso de diezmo</label>
+        <select id="edit-fiel-compromiso"><option value="">— Sin compromiso —</option><option value="mensual">Mensual</option><option value="quincenal">Quincenal</option><option value="semanal">Semanal</option></select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:12px"><label>Notas</label><textarea id="edit-fiel-notas" rows="2"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="confirmarEditFiel()">Guardar cambios</button>
+      <button class="btn btn-outline" onclick="document.getElementById('modal-edit-fiel').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR USUARIO -->
+<div id="modal-edit-user" class="modal-overlay">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-title">✏️ Editar usuario</div>
+    <input type="hidden" id="edit-user-id">
+    <div class="grid2">
+      <div class="form-group"><label>Nombre completo</label><input type="text" id="edit-u-nombre"></div>
+      <div class="form-group"><label>Rol base</label>
+        <select id="edit-u-rol" onchange="actualizarCheckboxsPermisos()">
+          <option value="admin">Administrador</option>
+          <option value="tesorero">Tesorero</option>
+          <option value="visor">Visor</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Nueva contraseña (vacío = sin cambiar)</label><input type="password" id="edit-u-pass" placeholder="Nueva contraseña..."></div>
+    </div>
+    <div style="margin-top:14px;padding:14px;background:var(--sky-light);border-radius:10px;border:1.5px solid var(--sky-mid)">
+      <div style="font-size:12px;font-weight:700;color:var(--primary-dark);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">🔒 Permisos personalizados</div>
+      <p style="font-size:11px;color:var(--text2);margin-bottom:10px">Los permisos marcados con ⚡ difieren del rol base. Desmarcá "Usar rol base" para personalizar.</p>
+      <div style="margin-bottom:8px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--primary-dark)">
+          <input type="checkbox" id="perm-usar-rol-base" onchange="toggleUsarRolBase()" style="width:16px;height:16px;accent-color:var(--primary)">
+          Usar permisos del rol base (recomendado)
+        </label>
+      </div>
+      <div id="perms-custom-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="confirmarEditUsuario()">Guardar cambios</button>
+      <button class="btn btn-outline" onclick="document.getElementById('modal-edit-user').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+let db={fieles:[],ingresos:[],egresos:[]};
+let cfg={nombre:'',dir:'',tel:'',email:'',cuit:'',logo:''};
+let currentUser=null; // {id, username, nombre, rol}
+
+const DEFAULT_MINISTERIOS=['Alabanza','Diaconado','Jóvenes','Niños','Intercesión','Evangelismo','Administración','Otro'];
+const DEFAULT_CATS_EGRESO=['Servicios (luz/agua/gas)','Alquiler / cuota','Ministerio / eventos','Personal / honorarios','Mantenimiento','Obra / construcción','Misiones','Material / librería','Tecnología / equipos','Capacitación / retiro','Ayuda social','Impuestos / tasas','Otro'];
+const DEFAULT_TIPOS_INGRESO=['Diezmo','Ofrenda dominical','Ofrenda especial','Primicias','Misiones','Fondo construcción','Donación','Actividad / evento','Otro'];
+
+// ---- PERMISOS ----
+// admin: todo
+// tesorero: alta (agregar), editar, eliminar, reportes, fieles — no usuarios, no config
+// visor: solo leer, imprimir
+const PERMS_BASE={
+  admin:   {alta:true,editar:true,eliminar:true,reportes:true,fieles:true,config:true,usuarios:true},
+  tesorero:{alta:true,editar:true,eliminar:true,reportes:true,fieles:true,config:false,usuarios:false},
+  visor:   {alta:false,editar:false,eliminar:false,reportes:true,fieles:false,config:false,usuarios:false},
+};
+const PERM_LABELS={alta:'Agregar registros',editar:'Editar registros',eliminar:'Eliminar registros',reportes:'Ver reportes / imprimir',fieles:'Gestionar fieles',config:'Configuración',usuarios:'Gestión de usuarios'};
+function hasPerm(perm){
+  if(!currentUser)return false;
+  if(currentUser.permsCustom&&typeof currentUser.permsCustom[perm]!=='undefined') return !!currentUser.permsCustom[perm];
+  return !!(PERMS_BASE[currentUser.rol]||{})[perm];
+}
+function getPermsEfectivos(u){
+  const base=PERMS_BASE[u.rol]||{};
+  if(!u.permsCustom)return {...base};
+  return {...base,...u.permsCustom};
+}
+function checkPermAndDo(perm,fn){
+  if(hasPerm(perm)) fn();
+  else toast('Sin permiso para esta acción',true);
+}
+
+// ---- USUARIOS ----
+function getUsuarios(){
+  try{const d=localStorage.getItem('ig_usuarios');return d?JSON.parse(d):[];}catch(e){return[];}
+}
+function saveUsuarios(u){try{localStorage.setItem('ig_usuarios',JSON.stringify(u));}catch(e){}}
+function initUsuarios(){
+  let us=getUsuarios();
+  if(!us.length){
+    // crear admin por defecto
+    us=[{id:1,username:'admin',nombre:'Administrador',rol:'admin',pass:'iglesia2024'}];
+    saveUsuarios(us);
+  }
+  return us;
+}
+
+// ---- STORAGE ----
+function getMinisterios(){try{const d=localStorage.getItem('ig_ministerios');return d?JSON.parse(d):DEFAULT_MINISTERIOS;}catch(e){return DEFAULT_MINISTERIOS;}}
+function saveMinisterios(a){try{localStorage.setItem('ig_ministerios',JSON.stringify(a));}catch(e){}}
+function getCatsEgreso(){try{const d=localStorage.getItem('ig_cats_egreso');return d?JSON.parse(d):DEFAULT_CATS_EGRESO;}catch(e){return DEFAULT_CATS_EGRESO;}}
+function saveCatsEgreso(a){try{localStorage.setItem('ig_cats_egreso',JSON.stringify(a));}catch(e){}}
+function getTiposIngreso(){try{const d=localStorage.getItem('ig_tipos_ingreso');return d?JSON.parse(d):DEFAULT_TIPOS_INGRESO;}catch(e){return DEFAULT_TIPOS_INGRESO;}}
+function saveTiposIngreso(a){try{localStorage.setItem('ig_tipos_ingreso',JSON.stringify(a));}catch(e){}}
+function loadAll(){
+  try{const d=localStorage.getItem('ig_db');if(d)db=JSON.parse(d);}catch(e){}
+  try{const c=localStorage.getItem('ig_cfg');if(c)cfg=JSON.parse(c);}catch(e){}
+}
+function saveDB(){try{localStorage.setItem('ig_db',JSON.stringify(db));}catch(e){}}
+function saveCfg(){try{localStorage.setItem('ig_cfg',JSON.stringify(cfg));}catch(e){}}
+
+// ---- SPLASH ----
+function showLoginFromSplash(){
+  document.getElementById('splash-screen').style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('splash-screen').style.display='none';
+    showLogin();
+  },600);
+}
+function showLogin(){
+  const ls=document.getElementById('login-screen');
+  ls.style.display='flex';
+  poblarLoginUsers();
+  updateLoginLogo();
+  const n=cfg.nombre||'SENDA DE VIDA LA RIOJA';
+  document.getElementById('login-iglesia-name').textContent=n;
+  document.getElementById('splash-title').textContent=n;
+}
+function updateLoginLogo(){
+  const wrap=document.getElementById('login-logo-wrap');
+  const splashWrap=document.getElementById('splash-logo-wrap');
+  if(cfg.logo){
+    if(wrap) wrap.innerHTML=`<img src="${cfg.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    if(splashWrap) splashWrap.innerHTML=`<img src="${cfg.logo}">`;
+  } else {
+    if(wrap) wrap.innerHTML=`<div class="login-cross-icon">✝</div>`;
+    if(splashWrap) splashWrap.innerHTML=`<div class="splash-logo-placeholder">✝</div>`;
+  }
+}
+function poblarLoginUsers(){
+  const us=getUsuarios();
+  const sel=document.getElementById('login-user-select');
+  sel.innerHTML='<option value="">— Seleccioná tu usuario —</option>'+us.map(u=>`<option value="${u.id}">${u.nombre} (${u.username})</option>`).join('');
+}
+
+// ---- LOGIN ----
+function doLogin(){
+  const uid=parseInt(document.getElementById('login-user-select').value);
+  const pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-error');
+  const us=getUsuarios();
+  const user=us.find(u=>u.id===uid&&u.pass===pass);
+  if(user){
+    currentUser=user;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-screen').style.display='block';
+    err.style.display='none';
+    document.getElementById('login-pass').value='';
+    initApp();
+  } else {
+    err.style.display='block';
+    document.getElementById('login-pass').value='';
+  }
+}
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  poblarLoginUsers();
+}
+
+function initApp(){
+  loadAll();
+  const n=cfg.nombre||'Mi Iglesia';
+  document.getElementById('nav-name').textContent=n;
+  if(currentUser){
+    document.getElementById('nav-user-label').textContent=`👤 ${currentUser.nombre}`;
+  }
+  // Nav logo
+  const navLogoWrap=document.getElementById('nav-logo-wrap');
+  if(cfg.logo) navLogoWrap.innerHTML=`<img src="${cfg.logo}" class="nav-logo">`;
+  else navLogoWrap.innerHTML=`<span class="nav-logo-cross">✝</span>`;
+  // Mostrar/ocultar nav segun permisos
+  document.getElementById('nav-btn-config').style.display=hasPerm('config')?'':'none';
+  document.getElementById('nav-btn-usuarios').style.display=hasPerm('usuarios')?'':'none';
+  loadCfgForm();
+  poblarFiltroMeses();
+  poblarSelectTiposIngreso('i-tipo');
+  poblarSelectCatsEgreso('e-cat');
+  poblarFiltroTiposIngreso();
+  poblarFiltroCatsEgreso();
+  poblarFiltroMinisterios();
+  const hoy=new Date().toISOString().slice(0,10);
+  document.getElementById('i-fecha').value=hoy;
+  document.getElementById('e-fecha').value=hoy;
+  document.getElementById('caja-fecha').value=hoy;
+  renderInicio();renderCaja();initReporteSelects();
+  renderUsuarios();
+  // reset nav
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-inicio').classList.add('active');
+  document.querySelectorAll('.nav-btn')[0].classList.add('active');
+}
+
+function showSection(id,btn){
+  // Check perms
+  if(id==='config'&&!hasPerm('config')){toast('Sin permiso para configuración',true);return;}
+  if(id==='usuarios'&&!hasPerm('usuarios')){toast('Sin permiso para usuarios',true);return;}
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(id==='inicio')renderInicio();
+  if(id==='fieles'){poblarFiltroMinisterios();renderFieles();}
+  if(id==='ingresos'){poblarFiltroMeses();poblarFiltroTiposIngreso();renderIngresos();}
+  if(id==='egresos'){poblarFiltroMeses();poblarFiltroCatsEgreso();renderEgresos();}
+  if(id==='estadisticas')initEstadisticas();
+  if(id==='caja')renderCaja();
+  if(id==='reportes')initReporteSelects();
+  if(id==='config')loadCfgForm();
+  if(id==='usuarios')renderUsuarios();
+}
+function toggleEl(id){const e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none';}
+function toast(msg,isErr){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.style.background=isErr?'#c62828':'#0d2d3d';t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+function fmt(n){return'$'+Number(n).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtF(f){if(!f)return'';const[y,m,d]=f.split('-');return`${d}/${m}/${y}`;}
+function mesKey(f){return f?f.slice(0,7):'';}
+function mesLabel(k){if(!k)return'';const[y,m]=k.split('-');return MESES[parseInt(m)-1]+' '+y;}
+
+// ---- INICIO ----
+function renderInicio(){
+  const hoy=new Date();const mesActual=hoy.toISOString().slice(0,7);
+  document.getElementById('mes-actual-label').textContent=mesLabel(mesActual);
+  const ingMes=db.ingresos.filter(x=>mesKey(x.fecha)===mesActual).reduce((a,b)=>a+Number(b.monto),0);
+  const egrMes=db.egresos.filter(x=>mesKey(x.fecha)===mesActual).reduce((a,b)=>a+Number(b.monto),0);
+  const totalIng=db.ingresos.reduce((a,b)=>a+Number(b.monto),0);
+  const totalEgr=db.egresos.reduce((a,b)=>a+Number(b.monto),0);
+  document.getElementById('metrics-inicio').innerHTML=`
+    <div class="metric"><div class="metric-label">Ingresos este mes</div><div class="metric-value green">${fmt(ingMes)}</div></div>
+    <div class="metric"><div class="metric-label">Egresos este mes</div><div class="metric-value red">${fmt(egrMes)}</div></div>
+    <div class="metric"><div class="metric-label">Balance del mes</div><div class="metric-value ${ingMes-egrMes>=0?'blue':'red'}">${fmt(ingMes-egrMes)}</div></div>
+    <div class="metric"><div class="metric-label">Fieles registrados</div><div class="metric-value blue">${db.fieles.length}</div></div>
+    <div class="metric"><div class="metric-label">Total ingresos histórico</div><div class="metric-value green">${fmt(totalIng)}</div></div>
+    <div class="metric"><div class="metric-label">Total egresos histórico</div><div class="metric-value red">${fmt(totalEgr)}</div></div>
+  `;
+  const ultimos=[...db.ingresos.map(x=>({...x,_t:'Ingreso'})),...db.egresos.map(x=>({...x,_t:'Egreso'}))]
+    .sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+  const tbody=document.querySelector('#tbl-ultimos tbody');
+  tbody.innerHTML=ultimos.length?ultimos.map(r=>`
+    <tr><td>${fmtF(r.fecha)}</td>
+    <td><span class="badge ${r._t==='Ingreso'?'badge-green':'badge-red'}">${r._t}</span></td>
+    <td>${r.desc||r.tipo||r.cat||''}</td>
+    <td><span class="${r.medio==='transferencia'?'tag-transfer':'tag-cash'}">${r.medio||''}</span></td>
+    <td style="font-weight:700;color:${r._t==='Ingreso'?'var(--success)':'var(--danger)'}">${fmt(r.monto)}</td></tr>
+  `).join(''):'<tr><td colspan="5" class="empty-state">Sin movimientos aún</td></tr>';
+  renderBarChart();
+}
+function renderBarChart(){
+  const keys=[...new Set([...db.ingresos,...db.egresos].map(x=>mesKey(x.fecha)))].filter(Boolean).sort().slice(-6);
+  if(!keys.length){document.getElementById('chart-bar').innerHTML='<p style="color:var(--text2);font-size:13px;text-align:center;padding:20px">Sin datos aún</p>';return;}
+  const maxVal=Math.max(...keys.map(k=>{
+    const i=db.ingresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0);
+    const e=db.egresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0);
+    return Math.max(i,e,1);
+  }));
+  const bars=keys.map(k=>{
+    const i=db.ingresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0);
+    const e=db.egresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0);
+    const ih=Math.round((i/maxVal)*90);const eh=Math.round((e/maxVal)*90);
+    const[,m]=k.split('-');
+    return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:90px">
+        <div style="flex:1;height:${ih}px;background:var(--success);border-radius:3px 3px 0 0" title="Ing ${fmt(i)}"></div>
+        <div style="flex:1;height:${eh}px;background:var(--danger);border-radius:3px 3px 0 0" title="Egr ${fmt(e)}"></div>
+      </div>
+      <span style="font-size:10px;color:var(--text2)">${MESES[parseInt(m)-1].slice(0,3)}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('chart-bar').innerHTML=`
+    <div style="display:flex;gap:14px;margin-bottom:10px;font-size:11px;color:var(--text2)">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--success);border-radius:2px;display:inline-block"></span>Ingresos</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--danger);border-radius:2px;display:inline-block"></span>Egresos</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end">${bars}</div>`;
+}
+
+// ---- FIELES ----
+function guardarFiel(){
+  if(!hasPerm('alta')){toast('Sin permiso',true);return;}
+  const num=document.getElementById('f-num').value;
+  const nombre=document.getElementById('f-nombre').value;
+  if(!num||!nombre){toast('Completá número y nombre',true);return;}
+  if(db.fieles.find(f=>String(f.num)===String(num))){toast('Ese número ya existe',true);return;}
+  db.fieles.push({id:Date.now(),num:parseInt(num),nombre,dni:document.getElementById('f-dni').value,tel:document.getElementById('f-tel').value,email:document.getElementById('f-email').value,dir:document.getElementById('f-dir').value,nacimiento:document.getElementById('f-nacimiento').value,ingreso:document.getElementById('f-ingreso').value,estado:document.getElementById('f-estado').value,ministerio:document.getElementById('f-ministerio').value,compromiso:document.getElementById('f-compromiso').value,notas:document.getElementById('f-notas').value});
+  saveDB();toggleEl('form-fiel');
+  ['f-num','f-nombre','f-dni','f-tel','f-email','f-dir','f-nacimiento','f-ingreso','f-notas'].forEach(id=>document.getElementById(id).value='');
+  renderFieles();toast('Fiel guardado');
+}
+function renderFieles(){
+  const q=(document.getElementById('buscar-fiel')?.value||'').toLowerCase();
+  const est=document.getElementById('fil-f-estado')?.value||'';
+  const min=document.getElementById('fil-f-min')?.value||'';
+  const fieles=db.fieles.filter(f=>{const matchQ=!q||f.nombre.toLowerCase().includes(q)||String(f.num).includes(q)||(f.dni&&String(f.dni).includes(q));return matchQ&&(!est||f.estado===est)&&(!min||f.ministerio===min);});
+  const tbody=document.getElementById('tbody-fieles');if(!tbody)return;
+  const estColors={activo:'badge-green',inactivo:'badge-red',visita:'badge-amber'};
+  tbody.innerHTML=fieles.length?fieles.sort((a,b)=>a.num-b.num).map(f=>{
+    const total=db.ingresos.filter(x=>String(x.fiel)===String(f.num)).reduce((a,b)=>a+Number(b.monto),0);
+    const acciones=hasPerm('editar')?`<button class="btn btn-sm btn-edit" onclick="editarFiel(${f.id})">✏️ Editar</button>${hasPerm('eliminar')?`<button class="btn btn-sm btn-danger" onclick="checkPermAndDo('eliminar',()=>eliminarFiel(${f.id}))">×</button>`:''}`:
+    '<span style="color:var(--text2);font-size:11px">Solo lectura</span>';
+    return`<tr><td><span class="fiel-num">#${String(f.num).padStart(3,'0')}</span></td><td>${f.nombre}</td><td>${f.dni||'—'}</td><td><span class="badge ${estColors[f.estado]||'badge-gray'}">${f.estado||'—'}</span></td><td>${f.ministerio||'—'}</td><td>${f.tel||'—'}</td><td style="font-weight:700;color:var(--success)">${fmt(total)}</td><td style="display:flex;gap:4px;flex-wrap:wrap">${acciones}</td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty-state">Sin fieles registrados</td></tr>';
+}
+function eliminarFiel(id){
+  if(!confirm('¿Eliminar este fiel?'))return;
+  db.fieles=db.fieles.filter(f=>f.id!==id);saveDB();renderFieles();toast('Fiel eliminado');
+}
+function imprimirFieles(){
+  const q=(document.getElementById('buscar-fiel')?.value||'').toLowerCase();
+  const est=document.getElementById('fil-f-estado')?.value||'';
+  const min=document.getElementById('fil-f-min')?.value||'';
+  const fieles=db.fieles.filter(f=>{const matchQ=!q||f.nombre.toLowerCase().includes(q)||String(f.num).includes(q)||(f.dni&&String(f.dni).includes(q));return matchQ&&(!est||f.estado===est)&&(!min||f.ministerio===min);}).sort((a,b)=>a.num-b.num);
+  const logoHTML=cfg.logo?`<img src="${cfg.logo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-right:16px">`:'<div style="width:60px;height:60px;border-radius:50%;background:#daeef9;display:flex;align-items:center;justify-content:center;font-size:30px;margin-right:16px;color:#1976a8">✝</div>';
+  const estColors={activo:'#2e7d32',inactivo:'#c62828',visita:'#f57c00'};
+  const filtrosLabel=[est?`Estado: ${est}`:'',min?`Ministerio: ${min}`:'',q?`Búsqueda: "${q}"`:''].filter(Boolean).join(' | ')||'Todos';
+  const filasFieles=fieles.map(f=>{
+    const total=db.ingresos.filter(x=>String(x.fiel)===String(f.num)).reduce((a,b)=>a+Number(b.monto),0);
+    return`<tr><td>#${String(f.num).padStart(3,'0')}</td><td>${f.nombre}</td><td>${f.dni||'—'}</td><td style="color:${estColors[f.estado]||'#546e7a'};font-weight:700">${f.estado||'—'}</td><td>${f.ministerio||'—'}</td><td>${f.tel||'—'}</td><td>${f.email||'—'}</td><td style="color:#2e7d32;font-weight:700">$${Number(total).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`;
+  }).join('');
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Nómina de Fieles</title>
+  <style>body{font-family:Georgia,serif;padding:28px;color:#0d2d3d;font-size:12px}.header{display:flex;align-items:center;border-bottom:3px solid #1976a8;padding-bottom:14px;margin-bottom:16px}.header-info h1{font-size:18px;font-weight:700;color:#1976a8;margin:0 0 3px}.header-info p{margin:2px 0;color:#546e7a;font-size:11px}.resumen{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap}.box{padding:10px 16px;border:1px solid #b3dff0;border-radius:8px;background:#edf6fb}.box span{font-size:10px;color:#546e7a;display:block;text-transform:uppercase;letter-spacing:.04em}.box b{font-size:18px;display:block;margin-top:2px;color:#1976a8}table{width:100%;border-collapse:collapse}th{background:#edf6fb;padding:6px 8px;text-align:left;border-bottom:2px solid #b3dff0;font-size:10px;text-transform:uppercase;color:#1976a8}td{padding:6px 8px;border-bottom:0.5px solid #daeef9;font-size:11px}.footer{text-align:center;font-size:11px;color:#90a4ae;margin-top:20px;border-top:1px solid #b3dff0;padding-top:10px}@media print{body{padding:12px}}</style></head><body>
+  <div class="header">${logoHTML}<div class="header-info"><h1>${cfg.nombre||'Finanzas Iglesia'}</h1>${cfg.dir?`<p>${cfg.dir}</p>`:''}<p style="color:#1976a8;font-weight:700">Nómina de Fieles</p><p>Filtros: ${filtrosLabel} · Total registros: ${fieles.length}</p></div></div>
+  <div class="resumen">
+    <div class="box"><span>Total fieles</span><b>${fieles.length}</b></div>
+    <div class="box"><span>Activos</span><b style="color:#2e7d32">${fieles.filter(f=>f.estado==='activo').length}</b></div>
+    <div class="box"><span>Inactivos</span><b style="color:#c62828">${fieles.filter(f=>f.estado==='inactivo').length}</b></div>
+    <div class="box"><span>Visitas</span><b style="color:#f57c00">${fieles.filter(f=>f.estado==='visita').length}</b></div>
+  </div>
+  <table><thead><tr><th>Nro.</th><th>Nombre</th><th>DNI</th><th>Estado</th><th>Ministerio</th><th>Teléfono</th><th>Email</th><th>Total aportado</th></tr></thead><tbody>${filasFieles||'<tr><td colspan="8" style="text-align:center;padding:20px;color:#90a4ae">Sin fieles</td></tr>'}</tbody></table>
+  <div class="footer">Generado el ${new Date().toLocaleDateString('es-AR')} — ${cfg.nombre||'Sistema de Finanzas Iglesia'}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();toast('Nómina lista para imprimir');
+}
+
+// ---- SELECTS ----
+function poblarSelectMinisterios(selId,val=''){const s=document.getElementById(selId);if(!s)return;s.innerHTML='<option value="">— Sin ministerio —</option>'+getMinisterios().map(m=>`<option value="${m}">${m}</option>`).join('');if(val)s.value=val;}
+function poblarSelectCatsEgreso(selId,val=''){const s=document.getElementById(selId);if(!s)return;s.innerHTML=getCatsEgreso().map(c=>`<option value="${c}">${c}</option>`).join('');if(val)s.value=val;}
+function poblarSelectTiposIngreso(selId,val=''){const s=document.getElementById(selId);if(!s)return;s.innerHTML=getTiposIngreso().map(t=>`<option value="${t}">${t}</option>`).join('');if(val)s.value=val;}
+function poblarFiltroTiposIngreso(){const s=document.getElementById('fil-i-tipo');if(!s)return;const v=s.value;s.innerHTML='<option value="">Todos</option>'+getTiposIngreso().map(t=>`<option value="${t}">${t}</option>`).join('');if(v)s.value=v;}
+function poblarFiltroCatsEgreso(){const s=document.getElementById('fil-e-cat');if(!s)return;const v=s.value;s.innerHTML='<option value="">Todas</option>'+getCatsEgreso().map(c=>`<option value="${c}">${c}</option>`).join('');if(v)s.value=v;}
+function poblarFiltroMinisterios(){const s=document.getElementById('fil-f-min');if(!s)return;const v=s.value;s.innerHTML='<option value="">Todos</option>'+getMinisterios().map(m=>`<option value="${m}">${m}</option>`).join('');if(v)s.value=v;}
+function poblarFiltroMeses(){
+  const keysI=[...new Set(db.ingresos.map(x=>mesKey(x.fecha)).filter(Boolean))].sort().reverse();
+  const keysE=[...new Set(db.egresos.map(x=>mesKey(x.fecha)).filter(Boolean))].sort().reverse();
+  const selI=document.getElementById('fil-i-mes');const selE=document.getElementById('fil-e-mes');
+  if(selI){const v=selI.value;selI.innerHTML='<option value="">Todos</option>'+keysI.map(k=>`<option value="${k}">${mesLabel(k)}</option>`).join('');selI.value=v;}
+  if(selE){const v=selE.value;selE.innerHTML='<option value="">Todos</option>'+keysE.map(k=>`<option value="${k}">${mesLabel(k)}</option>`).join('');selE.value=v;}
+}
+
+// ---- INGRESOS ----
+function guardarIngreso(){
+  if(!hasPerm('alta')){toast('Sin permiso',true);return;}
+  const fecha=document.getElementById('i-fecha').value;
+  const monto=document.getElementById('i-monto').value;
+  if(!fecha||!monto){toast('Completá fecha y monto',true);return;}
+  db.ingresos.push({id:Date.now(),fecha,tipo:document.getElementById('i-tipo').value,medio:document.getElementById('i-medio').value,monto:parseFloat(monto),fiel:document.getElementById('i-fiel').value,comp:document.getElementById('i-comp').value,desc:document.getElementById('i-desc').value});
+  saveDB();toggleEl('form-ingreso');
+  ['i-fecha','i-monto','i-fiel','i-comp','i-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('i-fecha').value=new Date().toISOString().slice(0,10);
+  poblarFiltroMeses();poblarFiltroTiposIngreso();renderIngresos();toast('Ingreso guardado');
+}
+function renderIngresos(){
+  const mes=document.getElementById('fil-i-mes')?.value||'';
+  const tipo=document.getElementById('fil-i-tipo')?.value||'';
+  const medio=document.getElementById('fil-i-medio')?.value||'';
+  let rows=db.ingresos.filter(x=>(!mes||mesKey(x.fecha)===mes)&&(!tipo||x.tipo===tipo)&&(!medio||x.medio===medio)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total=rows.reduce((a,b)=>a+Number(b.monto),0);
+  const ef=rows.filter(x=>x.medio==='efectivo').reduce((a,b)=>a+Number(b.monto),0);
+  const tr=rows.filter(x=>x.medio==='transferencia').reduce((a,b)=>a+Number(b.monto),0);
+  const rEl=document.getElementById('resumen-ing');
+  if(rEl)rEl.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><span style="font-size:13px;color:var(--text2)">Total: <b style="color:var(--success)">${fmt(total)}</b></span><span style="font-size:13px;color:var(--text2)">Efectivo: <b>${fmt(ef)}</b></span><span style="font-size:13px;color:var(--text2)">Transf.: <b>${fmt(tr)}</b></span><span style="font-size:13px;color:var(--text2)">${rows.length} registros</span></div>`;
+  const tbody=document.getElementById('tbody-ingresos');if(!tbody)return;
+  tbody.innerHTML=rows.length?rows.map(r=>{
+    const acciones=hasPerm('editar')?`<button class="btn btn-sm btn-edit" onclick="editarIngreso(${r.id})">✏️</button>${hasPerm('eliminar')?`<button class="btn btn-sm btn-danger" onclick="eliminarIngreso(${r.id})">×</button>`:''}`:
+    '<span style="color:var(--text2);font-size:11px">—</span>';
+    return`<tr><td>${fmtF(r.fecha)}</td><td><span class="badge badge-blue">${r.tipo||''}</span></td><td>${r.fiel?`<span class="fiel-num">#${String(r.fiel).padStart(3,'0')}</span>`:'—'}</td><td><span class="${r.medio==='transferencia'?'tag-transfer':'tag-cash'}">${r.medio||''}</span></td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="font-weight:700;color:var(--success)">${fmt(r.monto)}</td><td style="display:flex;gap:4px">${acciones}</td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty-state">Sin ingresos</td></tr>';
+}
+function eliminarIngreso(id){
+  if(!hasPerm('eliminar')){toast('Sin permiso',true);return;}
+  if(!confirm('¿Eliminar?'))return;
+  db.ingresos=db.ingresos.filter(x=>x.id!==id);saveDB();renderIngresos();toast('Ingreso eliminado');
+}
+
+// ---- EGRESOS ----
+function guardarEgreso(){
+  if(!hasPerm('alta')){toast('Sin permiso',true);return;}
+  const fecha=document.getElementById('e-fecha').value;
+  const monto=document.getElementById('e-monto').value;
+  if(!fecha||!monto){toast('Completá fecha y monto',true);return;}
+  db.egresos.push({id:Date.now(),fecha,cat:document.getElementById('e-cat').value,medio:document.getElementById('e-medio').value,monto:parseFloat(monto),benef:document.getElementById('e-benef').value,comp:document.getElementById('e-comp').value,desc:document.getElementById('e-desc').value});
+  saveDB();toggleEl('form-egreso');
+  ['e-fecha','e-monto','e-benef','e-comp','e-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('e-fecha').value=new Date().toISOString().slice(0,10);
+  poblarFiltroMeses();poblarFiltroCatsEgreso();renderEgresos();toast('Egreso guardado');
+}
+function renderEgresos(){
+  const mes=document.getElementById('fil-e-mes')?.value||'';
+  const cat=document.getElementById('fil-e-cat')?.value||'';
+  const medio=document.getElementById('fil-e-medio')?.value||'';
+  let rows=db.egresos.filter(x=>(!mes||mesKey(x.fecha)===mes)&&(!cat||x.cat===cat)&&(!medio||x.medio===medio)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total=rows.reduce((a,b)=>a+Number(b.monto),0);
+  const ef=rows.filter(x=>x.medio==='efectivo').reduce((a,b)=>a+Number(b.monto),0);
+  const tr=rows.filter(x=>x.medio==='transferencia').reduce((a,b)=>a+Number(b.monto),0);
+  const rEl=document.getElementById('resumen-egr');
+  if(rEl)rEl.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><span style="font-size:13px;color:var(--text2)">Total: <b style="color:var(--danger)">${fmt(total)}</b></span><span style="font-size:13px;color:var(--text2)">Efectivo: <b>${fmt(ef)}</b></span><span style="font-size:13px;color:var(--text2)">Transf.: <b>${fmt(tr)}</b></span><span style="font-size:13px;color:var(--text2)">${rows.length} registros</span></div>`;
+  const tbody=document.getElementById('tbody-egresos');if(!tbody)return;
+  tbody.innerHTML=rows.length?rows.map(r=>{
+    const acciones=hasPerm('editar')?`<button class="btn btn-sm btn-edit" onclick="editarEgreso(${r.id})">✏️</button>${hasPerm('eliminar')?`<button class="btn btn-sm btn-danger" onclick="eliminarEgreso(${r.id})">×</button>`:''}`:
+    '<span style="color:var(--text2);font-size:11px">—</span>';
+    return`<tr><td>${fmtF(r.fecha)}</td><td><span class="badge badge-amber">${r.cat||''}</span></td><td>${r.benef||'—'}</td><td><span class="${r.medio==='transferencia'?'tag-transfer':'tag-cash'}">${r.medio||''}</span></td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="font-weight:700;color:var(--danger)">${fmt(r.monto)}</td><td style="display:flex;gap:4px">${acciones}</td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty-state">Sin egresos</td></tr>';
+}
+function eliminarEgreso(id){
+  if(!hasPerm('eliminar')){toast('Sin permiso',true);return;}
+  if(!confirm('¿Eliminar?'))return;
+  db.egresos=db.egresos.filter(x=>x.id!==id);saveDB();renderEgresos();toast('Egreso eliminado');
+}
+
+// ---- IMPRIMIR INGRESOS ----
+function imprimirIngresos(){
+  const mes=document.getElementById('fil-i-mes')?.value||'';
+  const tipo=document.getElementById('fil-i-tipo')?.value||'';
+  const medio=document.getElementById('fil-i-medio')?.value||'';
+  let rows=db.ingresos.filter(x=>(!mes||mesKey(x.fecha)===mes)&&(!tipo||x.tipo===tipo)&&(!medio||x.medio===medio)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total=rows.reduce((a,b)=>a+Number(b.monto),0);
+  const logoHTML=cfg.logo?`<img src="${cfg.logo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-right:16px">`:'<div style="width:60px;height:60px;border-radius:50%;background:#daeef9;display:flex;align-items:center;justify-content:center;font-size:28px;margin-right:16px">✝</div>';
+  const w=window.open('','_blank');
+  const periodoLabel=mes?mesLabel(mes):'Todos los períodos';
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ingresos — ${periodoLabel}</title>
+  <style>body{font-family:Georgia,serif;padding:28px;color:#0d2d3d;font-size:13px}.header{display:flex;align-items:center;border-bottom:3px solid #1976a8;padding-bottom:14px;margin-bottom:20px}.header-info h1{font-size:18px;font-weight:700;color:#1976a8;margin:0 0 3px}.header-info p{margin:2px 0;color:#546e7a;font-size:12px}.resumen{display:flex;gap:16px;margin-bottom:20px}.box{padding:12px 18px;border:1px solid #b3dff0;border-radius:8px;background:#edf6fb;min-width:120px}.box span{font-size:10px;color:#546e7a;display:block;text-transform:uppercase;letter-spacing:.04em}.box b{font-size:20px;display:block;margin-top:3px;color:#2e7d32}h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1976a8;margin:16px 0 6px;border-bottom:1px solid #b3dff0;padding-bottom:4px}table{width:100%;border-collapse:collapse}th{background:#edf6fb;padding:7px 9px;text-align:left;border-bottom:2px solid #b3dff0;font-size:10px;text-transform:uppercase;color:#1976a8}td{padding:7px 9px;border-bottom:0.5px solid #daeef9;font-size:11px}.footer{text-align:center;font-size:11px;color:#90a4ae;margin-top:24px;border-top:1px solid #b3dff0;padding-top:10px}@media print{body{padding:12px}}</style></head><body>
+  <div class="header">${logoHTML}<div class="header-info"><h1>${cfg.nombre||'Finanzas Iglesia'}</h1>${cfg.dir?`<p>${cfg.dir}</p>`:''}<p style="color:#1976a8;font-weight:700;margin-top:4px">Informe de Ingresos</p><p>Período: ${periodoLabel}${tipo?' | Tipo: '+tipo:''}${medio?' | Medio: '+medio:''}</p></div></div>
+  <div class="resumen"><div class="box"><span>Total ingresos</span><b>$${total.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div><div class="box" style="background:#fff;border-color:#b3dff0"><span>Registros</span><b style="color:#1976a8">${rows.length}</b></div></div>
+  <h2>Detalle de ingresos</h2>
+  <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Fiel</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.tipo||''}</td><td>${r.fiel?'#'+String(r.fiel).padStart(3,'0'):'—'}</td><td>${r.medio||''}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="font-weight:700;color:#2e7d32">$${Number(r.monto).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:#90a4ae;padding:20px">Sin registros</td></tr>'}
+  </tbody></table>
+  <div class="footer">Generado el ${new Date().toLocaleDateString('es-AR')} — ${cfg.nombre||'Sistema de Finanzas Iglesia'} — Usuario: ${currentUser?.nombre||''}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();toast('Ingresos listos para imprimir');
+}
+
+// ---- IMPRIMIR EGRESOS ----
+function imprimirEgresos(){
+  const mes=document.getElementById('fil-e-mes')?.value||'';
+  const cat=document.getElementById('fil-e-cat')?.value||'';
+  const medio=document.getElementById('fil-e-medio')?.value||'';
+  let rows=db.egresos.filter(x=>(!mes||mesKey(x.fecha)===mes)&&(!cat||x.cat===cat)&&(!medio||x.medio===medio)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total=rows.reduce((a,b)=>a+Number(b.monto),0);
+  const logoHTML=cfg.logo?`<img src="${cfg.logo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-right:16px">`:'<div style="width:60px;height:60px;border-radius:50%;background:#daeef9;display:flex;align-items:center;justify-content:center;font-size:28px;margin-right:16px">✝</div>';
+  const w=window.open('','_blank');
+  const periodoLabel=mes?mesLabel(mes):'Todos los períodos';
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Egresos — ${periodoLabel}</title>
+  <style>body{font-family:Georgia,serif;padding:28px;color:#0d2d3d;font-size:13px}.header{display:flex;align-items:center;border-bottom:3px solid #1976a8;padding-bottom:14px;margin-bottom:20px}.header-info h1{font-size:18px;font-weight:700;color:#1976a8;margin:0 0 3px}.header-info p{margin:2px 0;color:#546e7a;font-size:12px}.resumen{display:flex;gap:16px;margin-bottom:20px}.box{padding:12px 18px;border:1px solid #b3dff0;border-radius:8px;background:#edf6fb;min-width:120px}.box span{font-size:10px;color:#546e7a;display:block;text-transform:uppercase;letter-spacing:.04em}.box b{font-size:20px;display:block;margin-top:3px;color:#c62828}h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1976a8;margin:16px 0 6px;border-bottom:1px solid #b3dff0;padding-bottom:4px}table{width:100%;border-collapse:collapse}th{background:#edf6fb;padding:7px 9px;text-align:left;border-bottom:2px solid #b3dff0;font-size:10px;text-transform:uppercase;color:#1976a8}td{padding:7px 9px;border-bottom:0.5px solid #daeef9;font-size:11px}.footer{text-align:center;font-size:11px;color:#90a4ae;margin-top:24px;border-top:1px solid #b3dff0;padding-top:10px}@media print{body{padding:12px}}</style></head><body>
+  <div class="header">${logoHTML}<div class="header-info"><h1>${cfg.nombre||'Finanzas Iglesia'}</h1>${cfg.dir?`<p>${cfg.dir}</p>`:''}<p style="color:#c62828;font-weight:700;margin-top:4px">Informe de Egresos</p><p>Período: ${periodoLabel}${cat?' | Categoría: '+cat:''}${medio?' | Medio: '+medio:''}</p></div></div>
+  <div class="resumen"><div class="box" style="background:#ffebee;border-color:#ffcdd2"><span>Total egresos</span><b>$${total.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div><div class="box" style="background:#fff;border-color:#b3dff0"><span>Registros</span><b style="color:#1976a8">${rows.length}</b></div></div>
+  <h2>Detalle de egresos</h2>
+  <table><thead><tr><th>Fecha</th><th>Categoría</th><th>Beneficiario</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.cat||''}</td><td>${r.benef||'—'}</td><td>${r.medio||''}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="font-weight:700;color:#c62828">$${Number(r.monto).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:#90a4ae;padding:20px">Sin registros</td></tr>'}
+  </tbody></table>
+  <div class="footer">Generado el ${new Date().toLocaleDateString('es-AR')} — ${cfg.nombre||'Sistema de Finanzas Iglesia'} — Usuario: ${currentUser?.nombre||''}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();toast('Egresos listos para imprimir');
+}
+
+// ---- REPORTES ----
+function actualizarFiltrosPeriodo(){
+  const p=document.getElementById('rep-periodo')?.value;
+  const wrap=document.getElementById('rep-mes-wrap');
+  if(p==='anual'){if(wrap)wrap.style.display='none';}else{if(wrap)wrap.style.display='';}
+  const tipo=document.getElementById('rep-tipo')?.value;
+  const catWrap=document.getElementById('rep-cat-wrap');
+  if(catWrap)catWrap.style.display=(tipo==='cat_egreso')?'':'none';
+  generarReporte();
+}
+function initReporteSelects(){
+  const anios=[...new Set([...db.ingresos,...db.egresos].map(x=>x.fecha.slice(0,4)).filter(Boolean))].sort().reverse();
+  const sel=document.getElementById('rep-anio');if(!sel)return;
+  const curY=new Date().getFullYear().toString();
+  const prevA=sel.value;
+  sel.innerHTML=anios.length?anios.map(a=>`<option value="${a}">${a}</option>`):`<option value="${curY}">${curY}</option>`;
+  if(prevA&&anios.includes(prevA))sel.value=prevA;
+  const selM=document.getElementById('rep-mes');
+  if(selM){selM.innerHTML='<option value="">— Balance anual —</option>'+MESES.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');}
+  const selCat=document.getElementById('rep-cat-egreso');
+  if(selCat){const cats=getCatsEgreso();selCat.innerHTML='<option value="">Todas</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');}
+  actualizarFiltrosPeriodo();generarReporte();
+}
+function generarReporte(){
+  const anio=document.getElementById('rep-anio')?.value;if(!anio)return;
+  const periodo=document.getElementById('rep-periodo')?.value||'mensual';
+  const mes=periodo==='anual'?'':document.getElementById('rep-mes')?.value;
+  const tipoRep=document.getElementById('rep-tipo')?.value||'general';
+  const fiel=document.getElementById('rep-fiel')?.value;
+  const catFiltro=document.getElementById('rep-cat-egreso')?.value||'';
+  const prefix=mes?`${anio}-${mes}`:anio;
+  const filterFn=x=>mes?mesKey(x.fecha)===prefix:x.fecha.startsWith(anio);
+  let ingresos=db.ingresos.filter(filterFn);
+  let egresos=db.egresos.filter(filterFn);
+  const fielInfo=fiel?db.fieles.find(f=>String(f.num)===String(fiel)):null;
+  if(fiel){ingresos=ingresos.filter(x=>String(x.fiel)===String(fiel));egresos=[];}
+  if(tipoRep==='ingresos')egresos=[];
+  if(tipoRep==='egresos')ingresos=[];
+  if(tipoRep==='cat_egreso'&&catFiltro)egresos=egresos.filter(x=>x.cat===catFiltro);
+  const totalIng=ingresos.reduce((a,b)=>a+Number(b.monto),0);
+  const totalEgr=egresos.reduce((a,b)=>a+Number(b.monto),0);
+  const balance=totalIng-totalEgr;
+  const tiposResumen={};ingresos.forEach(x=>{if(!tiposResumen[x.tipo])tiposResumen[x.tipo]=0;tiposResumen[x.tipo]+=Number(x.monto);});
+  const catsResumen={};egresos.forEach(x=>{if(!catsResumen[x.cat])catsResumen[x.cat]=0;catsResumen[x.cat]+=Number(x.monto);});
+  const fielesMap={};
+  if(!fiel)ingresos.forEach(x=>{if(x.fiel){if(!fielesMap[x.fiel])fielesMap[x.fiel]=0;fielesMap[x.fiel]+=Number(x.monto);}});
+  const fieles_rows=Object.entries(fielesMap).sort((a,b)=>b[1]-a[1]).map(([num,tot])=>{const info=db.fieles.find(f=>String(f.num)===String(num));return`<tr><td><span class="fiel-num">#${String(num).padStart(3,'0')}</span></td><td>${info?info.nombre:'—'}</td><td style="font-weight:700;color:var(--success)">${fmt(tot)}</td></tr>`;}).join('');
+  const periodoLabel=mes?`${MESES[parseInt(mes)-1]} ${anio}`:anio;
+  let titulo=fiel?`Estado de aportes — Fiel #${String(fiel).padStart(3,'0')}${fielInfo?' — '+fielInfo.nombre:''} — ${periodoLabel}`:(mes?`Informe ${periodoLabel}`:`Balance Anual ${anio}`);
+  if(tipoRep==='cat_egreso')titulo=`Egresos por categoría${catFiltro?' — '+catFiltro:''} — ${periodoLabel}`;
+  const tiposResHTML=fiel&&Object.keys(tiposResumen).length?`<div class="card"><div class="card-title">Resumen por tipo de aporte</div><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Total</th></tr></thead><tbody>${Object.entries(tiposResumen).map(([t,v])=>`<tr><td><span class="badge badge-blue">${t}</span></td><td style="font-weight:700;color:var(--success)">${fmt(v)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+  const catsResHTML=(tipoRep==='egresos'||tipoRep==='cat_egreso')&&Object.keys(catsResumen).length?`<div class="card"><div class="card-title">Resumen por categoría</div><div class="table-wrap"><table><thead><tr><th>Categoría</th><th>Total</th><th>%</th></tr></thead><tbody>${Object.entries(catsResumen).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td><span class="badge badge-amber">${c}</span></td><td style="font-weight:700;color:var(--danger)">${fmt(v)}</td><td>${totalEgr>0?Math.round(v/totalEgr*100):0}%</td></tr>`).join('')}</tbody></table></div></div>`:'';
+  document.getElementById('reporte-output').innerHTML=`
+    <div class="card"><div class="card-title">${titulo}</div>
+      <div class="metric-grid">
+        ${tipoRep!=='egresos'&&tipoRep!=='cat_egreso'?`<div class="metric"><div class="metric-label">Total ingresos</div><div class="metric-value green">${fmt(totalIng)}</div></div>`:''}
+        ${!fiel&&tipoRep!=='ingresos'?`<div class="metric"><div class="metric-label">Total egresos</div><div class="metric-value red">${fmt(totalEgr)}</div></div>`:''}
+        ${!fiel&&tipoRep==='general'?`<div class="metric"><div class="metric-label">Balance neto</div><div class="metric-value ${balance>=0?'blue':'red'}">${fmt(balance)}</div></div>`:''}
+        <div class="metric"><div class="metric-label">Movimientos</div><div class="metric-value">${ingresos.length+egresos.length}</div></div>
+      </div>
+    </div>
+    ${tiposResHTML}${catsResHTML}
+    ${fieles_rows?`<div class="card"><div class="card-title">Aportes por fiel</div><div class="table-wrap"><table><thead><tr><th>Nro.</th><th>Nombre</th><th>Total aportado</th></tr></thead><tbody>${fieles_rows}</tbody></table></div></div>`:''}
+    ${tipoRep!=='egresos'&&tipoRep!=='cat_egreso'?`<div class="card"><div class="card-title">Detalle de ${fiel?'aportes':'ingresos'} (${ingresos.length})</div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th>${!fiel?'<th>Fiel</th>':''}<th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>
+    ${ingresos.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td><span class="badge badge-blue">${r.tipo||''}</span></td>${!fiel?`<td>${r.fiel?'#'+String(r.fiel).padStart(3,'0'):'—'}</td>`:''}<td>${r.medio||''}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="font-weight:700;color:var(--success)">${fmt(r.monto)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty-state">Sin registros</td></tr>'}
+    </tbody></table></div></div>`:''}
+    ${!fiel&&tipoRep!=='ingresos'?`<div class="card"><div class="card-title">Detalle de egresos (${egresos.length})</div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Beneficiario</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>
+    ${egresos.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.cat||''}</td><td>${r.benef||'—'}</td><td>${r.medio||''}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="color:var(--danger)">${fmt(r.monto)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty-state">Sin egresos</td></tr>'}
+    </tbody></table></div></div>`:''}`;
+}
+function exportarExcel(){
+  const anio=document.getElementById('rep-anio')?.value;if(!anio)return;
+  const mes=document.getElementById('rep-mes')?.value;
+  const periodo=document.getElementById('rep-periodo')?.value||'mensual';
+  const mesReal=periodo==='anual'?'':mes;
+  const filterFn=x=>mesReal?mesKey(x.fecha)===`${anio}-${mesReal}`:x.fecha.startsWith(anio);
+  const ingresos=db.ingresos.filter(filterFn);const egresos=db.egresos.filter(filterFn);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Fecha','Tipo','Fiel','Medio','Comprobante','Descripción','Monto'],...ingresos.map(r=>[fmtF(r.fecha),r.tipo,r.fiel?'#'+String(r.fiel).padStart(3,'0'):'',r.medio,r.comp||'',r.desc||'',r.monto])]),'Ingresos');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Fecha','Categoría','Beneficiario','Medio','Comprobante','Descripción','Monto'],...egresos.map(r=>[fmtF(r.fecha),r.cat,r.benef||'',r.medio,r.comp||'',r.desc||'',r.monto])]),'Egresos');
+  const ti=ingresos.reduce((a,b)=>a+Number(b.monto),0);const te=egresos.reduce((a,b)=>a+Number(b.monto),0);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Monto'],['Total Ingresos',ti],['Total Egresos',te],['Balance Neto',ti-te]]),'Resumen');
+  const fm={};ingresos.forEach(x=>{if(x.fiel){if(!fm[x.fiel])fm[x.fiel]=0;fm[x.fiel]+=Number(x.monto);}});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nro. Fiel','Nombre','Total'],...Object.entries(fm).map(([n,t])=>{const info=db.fieles.find(f=>String(f.num)===String(n));return['#'+String(n).padStart(3,'0'),info?info.nombre:'—',t];})]),'Por fiel');
+  const catsMap={};egresos.forEach(x=>{if(!catsMap[x.cat])catsMap[x.cat]=0;catsMap[x.cat]+=Number(x.monto);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Categoría','Total'],...Object.entries(catsMap).sort((a,b)=>b[1]-a[1])]),'Por categoría');
+  const periodoLabel=mesReal?`${MESES[parseInt(mesReal)-1]}_${anio}`:anio;
+  XLSX.writeFile(wb,`informe_${periodoLabel}.xlsx`);toast('Excel generado');
+}
+function exportarPDF(){
+  const anio=document.getElementById('rep-anio')?.value;if(!anio)return;
+  const periodo=document.getElementById('rep-periodo')?.value||'mensual';
+  const mes=periodo==='anual'?'':document.getElementById('rep-mes')?.value;
+  const fiel=document.getElementById('rep-fiel')?.value;
+  const filterFn=x=>mes?mesKey(x.fecha)===`${anio}-${mes}`:x.fecha.startsWith(anio);
+  let ingresos=db.ingresos.filter(filterFn);let egresos=db.egresos.filter(filterFn);
+  const fielInfo=fiel?db.fieles.find(f=>String(f.num)===String(fiel)):null;
+  if(fiel){ingresos=ingresos.filter(x=>String(x.fiel)===String(fiel));egresos=[];}
+  const ti=ingresos.reduce((a,b)=>a+Number(b.monto),0);const te=egresos.reduce((a,b)=>a+Number(b.monto),0);
+  const periodoLabel=mes?`${MESES[parseInt(mes)-1]} ${anio}`:anio;
+  const titulo=fiel?`Estado de Aportes — Fiel #${String(fiel).padStart(3,'0')}${fielInfo?' — '+fielInfo.nombre:''}`:(mes?`Informe ${periodoLabel}`:`Balance Anual ${anio}`);
+  const logoHTML=cfg.logo?`<img src="${cfg.logo}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;margin-right:18px">`:'<div style="width:70px;height:70px;border-radius:50%;background:#daeef9;display:flex;align-items:center;justify-content:center;font-size:36px;margin-right:18px;color:#1976a8">✝</div>';
+  const fm={};if(!fiel)ingresos.forEach(x=>{if(x.fiel){if(!fm[x.fiel])fm[x.fiel]=0;fm[x.fiel]+=Number(x.monto);}});
+  const fielRows=Object.entries(fm).sort((a,b)=>b[1]-a[1]).map(([num,tot])=>{const info=db.fieles.find(f=>String(f.num)===String(num));return`<tr><td>#${String(num).padStart(3,'0')}</td><td>${info?info.nombre:'—'}</td><td style="color:#2e7d32;font-weight:700">$${Number(tot).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`;}).join('');
+  const tiposRes={};if(fiel)ingresos.forEach(x=>{if(!tiposRes[x.tipo])tiposRes[x.tipo]=0;tiposRes[x.tipo]+=Number(x.monto);});
+  const tiposHTML=fiel&&Object.keys(tiposRes).length?`<h2>Resumen por tipo</h2><table><thead><tr><th>Tipo</th><th>Total</th></tr></thead><tbody>${Object.entries(tiposRes).map(([t,v])=>`<tr><td>${t}</td><td class="green">$${Number(v).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')}<tr style="border-top:2px solid #b3dff0"><td><b>TOTAL</b></td><td class="green"><b>$${ti.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></td></tr></tbody></table>`:'';
+  const fielDatosHTML=fielInfo?`<div style="background:#daeef9;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:12px"><b style="color:#1976a8">Datos del fiel</b><br><span>Nro.: <b>#${String(fiel).padStart(3,'0')}</b></span>${fielInfo.nombre?` &nbsp;|&nbsp; Nombre: <b>${fielInfo.nombre}</b>`:''}${fielInfo.dni?` &nbsp;|&nbsp; DNI: ${fielInfo.dni}`:''}${fielInfo.tel?` &nbsp;|&nbsp; Tel.: ${fielInfo.tel}`:''}${fielInfo.ministerio?` &nbsp;|&nbsp; Ministerio: ${fielInfo.ministerio}`:''}${fielInfo.compromiso?` &nbsp;|&nbsp; Compromiso: ${fielInfo.compromiso}`:''}${fielInfo.nacimiento?` &nbsp;|&nbsp; Nac.: ${fmtF(fielInfo.nacimiento)}`:''}</div>`:''
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${titulo}</title>
+  <style>body{font-family:Georgia,serif;padding:32px;color:#0d2d3d;font-size:13px}.header{display:flex;align-items:center;border-bottom:3px solid #1976a8;padding-bottom:18px;margin-bottom:24px}.header-info h1{font-size:20px;font-weight:700;color:#1976a8;margin:0 0 4px}.header-info p{margin:2px 0;color:#546e7a;font-size:12px}.resumen{display:flex;gap:20px;margin-bottom:24px;flex-wrap:wrap}.box{padding:14px 20px;border:1px solid #b3dff0;border-radius:8px;min-width:140px;background:#edf6fb}.box span{font-size:11px;color:#546e7a;display:block;text-transform:uppercase;letter-spacing:.05em}.box b{font-size:22px;display:block;margin-top:4px}.green{color:#2e7d32}.red{color:#c62828}.blue{color:#1976a8}h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1976a8;margin:20px 0 8px;border-bottom:1px solid #b3dff0;padding-bottom:6px}table{width:100%;border-collapse:collapse;margin-bottom:24px}th{background:#edf6fb;padding:7px 9px;text-align:left;border-bottom:2px solid #b3dff0;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#1976a8}td{padding:7px 9px;border-bottom:0.5px solid #daeef9;font-size:12px}.footer{text-align:center;font-size:11px;color:#90a4ae;margin-top:30px;border-top:1px solid #b3dff0;padding-top:12px}@media print{body{padding:16px}}</style></head><body>
+  <div class="header">${logoHTML}<div class="header-info"><h1>${cfg.nombre||'Finanzas Iglesia'}</h1>${cfg.dir?`<p>${cfg.dir}</p>`:''}${cfg.cuit?`<p>CUIT: ${cfg.cuit}</p>`:''}<p style="color:#1976a8;font-weight:700;margin-top:6px">${titulo}</p><p style="color:#546e7a;font-size:11px">Período: ${periodoLabel}</p></div></div>
+  ${fielDatosHTML}
+  <div class="resumen"><div class="box"><span>Total Aportes/Ingresos</span><b class="green">$${ti.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div>${!fiel?`<div class="box" style="background:#ffebee"><span>Total Egresos</span><b class="red">$${te.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div><div class="box"><span>Balance Neto</span><b class="${ti-te>=0?'blue':'red'}">$${(ti-te).toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div>`:''}<div class="box"><span>Movimientos</span><b>${ingresos.length+egresos.length}</b></div></div>
+  ${tiposHTML}
+  ${fielRows?`<h2>Aportes por fiel</h2><table><thead><tr><th>Nro.</th><th>Nombre</th><th>Total</th></tr></thead><tbody>${fielRows}</tbody></table>`:''}
+  <h2>${fiel?'Detalle de aportes':'Ingresos'} (${ingresos.length})</h2>
+  <table><thead><tr><th>Fecha</th><th>Tipo</th>${!fiel?'<th>Fiel</th>':''}<th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>
+  ${ingresos.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.tipo}</td>${!fiel?`<td>${r.fiel?'#'+String(r.fiel).padStart(3,'0'):'—'}</td>`:''}<td>${r.medio}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td class="green">$${Number(r.monto).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:#90a4ae;padding:20px">Sin registros</td></tr>'}
+  </tbody></table>
+  ${!fiel&&egresos.length?`<h2>Egresos (${egresos.length})</h2><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Beneficiario</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>${egresos.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.cat}</td><td>${r.benef||'—'}</td><td>${r.medio}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td class="red">$${Number(r.monto).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="footer">Generado el ${new Date().toLocaleDateString('es-AR')} — ${cfg.nombre||'Sistema de Finanzas Iglesia'}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();toast('PDF listo para imprimir');
+}
+
+// ---- CAJA ----
+function renderCaja(){
+  const modo=document.getElementById('caja-modo')?.value||'dia';
+  document.getElementById('caja-wrap-fecha').style.display=modo==='dia'?'':'none';
+  document.getElementById('caja-wrap-desde').style.display=modo==='periodo'?'':'none';
+  document.getElementById('caja-wrap-hasta').style.display=modo==='periodo'?'':'none';
+  let ing=[],egr=[],label='';
+  if(modo==='dia'){
+    const fecha=document.getElementById('caja-fecha')?.value;
+    if(!fecha){document.getElementById('caja-output').innerHTML='<p style="color:var(--text2);font-size:14px;padding:10px">Seleccioná una fecha.</p>';return;}
+    ing=db.ingresos.filter(x=>x.fecha===fecha);egr=db.egresos.filter(x=>x.fecha===fecha);label=`Caja del ${fmtF(fecha)}`;
+  } else {
+    const desde=document.getElementById('caja-desde')?.value;const hasta=document.getElementById('caja-hasta')?.value;
+    if(!desde||!hasta){document.getElementById('caja-output').innerHTML='<p style="color:var(--text2);font-size:14px;padding:10px">Seleccioná fecha desde y hasta.</p>';return;}
+    ing=db.ingresos.filter(x=>x.fecha>=desde&&x.fecha<=hasta);egr=db.egresos.filter(x=>x.fecha>=desde&&x.fecha<=hasta);label=`Caja del ${fmtF(desde)} al ${fmtF(hasta)}`;
+  }
+  const ti=ing.reduce((a,b)=>a+Number(b.monto),0);const te=egr.reduce((a,b)=>a+Number(b.monto),0);
+  document.getElementById('caja-output').innerHTML=`
+    <div class="card"><div class="card-title">${label}</div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">Ingresos</div><div class="metric-value green">${fmt(ti)}</div></div>
+        <div class="metric"><div class="metric-label">Egresos</div><div class="metric-value red">${fmt(te)}</div></div>
+        <div class="metric"><div class="metric-label">Saldo</div><div class="metric-value ${ti-te>=0?'blue':'red'}">${fmt(ti-te)}</div></div>
+      </div>
+    </div>
+    ${ing.length?`<div class="card"><div class="card-title">Ingresos (${ing.length})</div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Fiel</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th><th></th></tr></thead><tbody>${ing.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.tipo}</td><td>${r.fiel?'#'+String(r.fiel).padStart(3,'0'):'—'}</td><td>${r.medio}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="color:var(--success)">${fmt(r.monto)}</td><td style="display:flex;gap:4px">${hasPerm('editar')?`<button class="btn btn-sm btn-edit" onclick="editarIngreso(${r.id})">✏️</button>`:''}${hasPerm('eliminar')?`<button class="btn btn-sm btn-danger" onclick="if(confirm('¿Eliminar?')){db.ingresos=db.ingresos.filter(x=>x.id!==${r.id});saveDB();renderCaja();}">×</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+    ${egr.length?`<div class="card"><div class="card-title">Egresos (${egr.length})</div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Beneficiario</th><th>Medio</th><th>Comprobante</th><th>Descripción</th><th>Monto</th><th></th></tr></thead><tbody>${egr.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.cat}</td><td>${r.benef||'—'}</td><td>${r.medio}</td><td>${r.comp||'—'}</td><td>${r.desc||''}</td><td style="color:var(--danger)">${fmt(r.monto)}</td><td style="display:flex;gap:4px">${hasPerm('editar')?`<button class="btn btn-sm btn-edit" onclick="editarEgreso(${r.id})">✏️</button>`:''}${hasPerm('eliminar')?`<button class="btn btn-sm btn-danger" onclick="if(confirm('¿Eliminar?')){db.egresos=db.egresos.filter(x=>x.id!==${r.id});saveDB();renderCaja();}">×</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+    ${!ing.length&&!egr.length?'<div class="card"><p class="empty-state">Sin movimientos para este período.</p></div>':''}`;
+}
+function imprimirCaja(){
+  const modo=document.getElementById('caja-modo')?.value||'dia';
+  let ing=[],egr=[],label='';
+  if(modo==='dia'){
+    const fecha=document.getElementById('caja-fecha')?.value;if(!fecha){toast('Seleccioná una fecha',true);return;}
+    ing=db.ingresos.filter(x=>x.fecha===fecha);egr=db.egresos.filter(x=>x.fecha===fecha);label=`Caja del ${fmtF(fecha)}`;
+  } else {
+    const desde=document.getElementById('caja-desde')?.value;const hasta=document.getElementById('caja-hasta')?.value;
+    if(!desde||!hasta){toast('Seleccioná el período',true);return;}
+    ing=db.ingresos.filter(x=>x.fecha>=desde&&x.fecha<=hasta);egr=db.egresos.filter(x=>x.fecha>=desde&&x.fecha<=hasta);label=`Caja del ${fmtF(desde)} al ${fmtF(hasta)}`;
+  }
+  const ti=ing.reduce((a,b)=>a+Number(b.monto),0);const te=egr.reduce((a,b)=>a+Number(b.monto),0);
+  const logoHTML=cfg.logo?`<img src="${cfg.logo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-right:16px">`:'<div style="width:60px;height:60px;border-radius:50%;background:#daeef9;display:flex;align-items:center;justify-content:center;font-size:30px;margin-right:16px;color:#1976a8">✝</div>';
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${label}</title>
+  <style>body{font-family:Georgia,serif;padding:28px;color:#0d2d3d;font-size:13px}.header{display:flex;align-items:center;border-bottom:3px solid #1976a8;padding-bottom:14px;margin-bottom:20px}.header-info h1{font-size:18px;font-weight:700;color:#1976a8;margin:0 0 3px}.header-info p{margin:2px 0;color:#546e7a;font-size:12px}.resumen{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}.box{padding:12px 18px;border:1px solid #b3dff0;border-radius:8px;min-width:120px;background:#edf6fb}.box span{font-size:10px;color:#546e7a;display:block;text-transform:uppercase;letter-spacing:.04em}.box b{font-size:20px;display:block;margin-top:3px}.green{color:#2e7d32}.red{color:#c62828}.blue{color:#1976a8}h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1976a8;margin:16px 0 6px;border-bottom:1px solid #b3dff0;padding-bottom:5px}table{width:100%;border-collapse:collapse;margin-bottom:20px}th{background:#edf6fb;padding:6px 8px;text-align:left;border-bottom:2px solid #b3dff0;font-size:10px;text-transform:uppercase;color:#1976a8}td{padding:6px 8px;border-bottom:0.5px solid #daeef9;font-size:11px}.footer{text-align:center;font-size:11px;color:#90a4ae;margin-top:24px;border-top:1px solid #b3dff0;padding-top:10px}@media print{body{padding:12px}}</style></head><body>
+  <div class="header">${logoHTML}<div class="header-info"><h1>${cfg.nombre||'Finanzas Iglesia'}</h1>${cfg.dir?`<p>${cfg.dir}</p>`:''}<p style="color:#1976a8;font-weight:700">${label}</p></div></div>
+  <div class="resumen"><div class="box"><span>Ingresos</span><b class="green">$${ti.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div><div class="box" style="background:#ffebee"><span>Egresos</span><b class="red">$${te.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div><div class="box"><span>Saldo</span><b class="${ti-te>=0?'blue':'red'}">$${(ti-te).toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div><div class="box"><span>Movimientos</span><b>${ing.length+egr.length}</b></div></div>
+  ${ing.length?`<h2>Ingresos (${ing.length})</h2><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Fiel</th><th>Medio</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>${ing.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.tipo}</td><td>${r.fiel?'#'+String(r.fiel).padStart(3,'0'):'—'}</td><td>${r.medio}</td><td>${r.desc||''}</td><td class="green">$${Number(r.monto).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')}</tbody></table>`:''}
+  ${egr.length?`<h2>Egresos (${egr.length})</h2><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Beneficiario</th><th>Medio</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>${egr.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`<tr><td>${fmtF(r.fecha)}</td><td>${r.cat}</td><td>${r.benef||'—'}</td><td>${r.medio}</td><td>${r.desc||''}</td><td class="red">$${Number(r.monto).toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="footer">Generado el ${new Date().toLocaleDateString('es-AR')} — ${cfg.nombre||'Sistema de Finanzas Iglesia'}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();toast('Caja lista para imprimir');
+}
+
+// ---- CONFIGURACIÓN ----
+function loadCfgForm(){
+  document.getElementById('cfg-nombre').value=cfg.nombre||'';
+  document.getElementById('cfg-dir').value=cfg.dir||'';
+  document.getElementById('cfg-tel').value=cfg.tel||'';
+  document.getElementById('cfg-email').value=cfg.email||'';
+  document.getElementById('cfg-cuit').value=cfg.cuit||'';
+  const wrap=document.getElementById('logo-preview-wrap');
+  if(cfg.logo)wrap.innerHTML=`<img src="${cfg.logo}" class="logo-preview" onclick="document.getElementById('logo-input').click()">`;
+  else wrap.innerHTML=`<div class="logo-placeholder" onclick="document.getElementById('logo-input').click()">✝</div>`;
+  renderListaMinisterios();renderListaCatsEgreso();renderListaTiposIngreso();
+}
+function guardarConfig(){
+  if(!hasPerm('config')){toast('Sin permiso',true);return;}
+  cfg.nombre=document.getElementById('cfg-nombre').value;
+  cfg.dir=document.getElementById('cfg-dir').value;
+  cfg.tel=document.getElementById('cfg-tel').value;
+  cfg.email=document.getElementById('cfg-email').value;
+  cfg.cuit=document.getElementById('cfg-cuit').value;
+  saveCfg();
+  document.getElementById('nav-name').textContent=cfg.nombre||'Mi Iglesia';
+  updateLoginLogo();
+  toast('Configuración guardada');
+}
+function cargarLogo(event){
+  if(!hasPerm('config')){toast('Sin permiso',true);return;}
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{cfg.logo=e.target.result;saveCfg();loadCfgForm();updateLoginLogo();toast('Logo cargado');};
+  reader.readAsDataURL(file);
+}
+function eliminarLogo(){cfg.logo='';saveCfg();loadCfgForm();updateLoginLogo();toast('Logo eliminado');}
+
+// ---- LISTAS ----
+function renderListaMinisterios(){const mins=getMinisterios();const div=document.getElementById('lista-ministerios');if(!div)return;div.innerHTML=mins.map((m,i)=>`<div class="tag-item">${m}<button onclick="eliminarMinisterio(${i})" title="Eliminar">×</button></div>`).join('');}
+function agregarMinisterio(){const inp=document.getElementById('new-ministerio');const v=inp.value.trim();if(!v){toast('Escribí un nombre',true);return;}const mins=getMinisterios();if(mins.includes(v)){toast('Ya existe',true);return;}mins.push(v);saveMinisterios(mins);inp.value='';renderListaMinisterios();poblarFiltroMinisterios();poblarSelectMinisterios('f-ministerio');poblarSelectMinisterios('edit-fiel-ministerio');toast('Ministerio agregado');}
+function eliminarMinisterio(i){const mins=getMinisterios();mins.splice(i,1);saveMinisterios(mins);renderListaMinisterios();poblarFiltroMinisterios();poblarSelectMinisterios('f-ministerio');poblarSelectMinisterios('edit-fiel-ministerio');toast('Ministerio eliminado');}
+function renderListaCatsEgreso(){const cats=getCatsEgreso();const div=document.getElementById('lista-cat-egreso');if(!div)return;div.innerHTML=cats.map((c,i)=>`<div class="tag-item">${c}<button onclick="eliminarCatEgreso(${i})" title="Eliminar">×</button></div>`).join('');}
+function agregarCatEgreso(){const inp=document.getElementById('new-cat-egreso');const v=inp.value.trim();if(!v){toast('Escribí un nombre',true);return;}const cats=getCatsEgreso();if(cats.includes(v)){toast('Ya existe',true);return;}cats.push(v);saveCatsEgreso(cats);inp.value='';renderListaCatsEgreso();poblarFiltroCatsEgreso();poblarSelectCatsEgreso('e-cat');poblarSelectCatsEgreso('edit-egr-cat');toast('Categoría agregada');}
+function eliminarCatEgreso(i){const cats=getCatsEgreso();cats.splice(i,1);saveCatsEgreso(cats);renderListaCatsEgreso();poblarFiltroCatsEgreso();poblarSelectCatsEgreso('e-cat');poblarSelectCatsEgreso('edit-egr-cat');toast('Categoría eliminada');}
+function renderListaTiposIngreso(){const tipos=getTiposIngreso();const div=document.getElementById('lista-tipo-ingreso');if(!div)return;div.innerHTML=tipos.map((t,i)=>`<div class="tag-item">${t}<button onclick="eliminarTipoIngreso(${i})" title="Eliminar">×</button></div>`).join('');}
+function agregarTipoIngreso(){const inp=document.getElementById('new-tipo-ingreso');const v=inp.value.trim();if(!v){toast('Escribí un nombre',true);return;}const tipos=getTiposIngreso();if(tipos.includes(v)){toast('Ya existe',true);return;}tipos.push(v);saveTiposIngreso(tipos);inp.value='';renderListaTiposIngreso();poblarFiltroTiposIngreso();poblarSelectTiposIngreso('i-tipo');poblarSelectTiposIngreso('edit-ing-tipo');toast('Tipo de ingreso agregado');}
+function eliminarTipoIngreso(i){const tipos=getTiposIngreso();tipos.splice(i,1);saveTiposIngreso(tipos);renderListaTiposIngreso();poblarFiltroTiposIngreso();poblarSelectTiposIngreso('i-tipo');poblarSelectTiposIngreso('edit-ing-tipo');toast('Tipo eliminado');}
+
+// ---- BACKUP ----
+function exportarBackup(){
+  const data=JSON.stringify({db,cfg,version:3,fecha:new Date().toISOString(),ministerios:getMinisterios(),catsEgreso:getCatsEgreso(),tiposIngreso:getTiposIngreso()},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`backup_iglesia_${new Date().toISOString().slice(0,10)}.json`;a.click();toast('Copia de seguridad exportada');
+}
+function importarBackup(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.db||!data.db.fieles)throw new Error('Formato inválido');
+      if(!confirm('¿Importar esta copia de seguridad? Se reemplazarán todos los datos actuales.'))return;
+      db=data.db;if(data.cfg)cfg=data.cfg;
+      if(data.ministerios)saveMinisterios(data.ministerios);
+      if(data.catsEgreso)saveCatsEgreso(data.catsEgreso);
+      if(data.tiposIngreso)saveTiposIngreso(data.tiposIngreso);
+      saveDB();saveCfg();initApp();toast('Datos importados correctamente');
+    }catch(err){toast('Error al importar: archivo inválido',true);}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+// ---- EDITAR INGRESO ----
+function editarIngreso(id){
+  if(!hasPerm('editar')){toast('Sin permiso',true);return;}
+  const r=db.ingresos.find(x=>x.id===id);if(!r)return;
+  poblarSelectTiposIngreso('edit-ing-tipo',r.tipo);
+  document.getElementById('edit-ing-id').value=id;
+  document.getElementById('edit-ing-fecha').value=r.fecha;
+  document.getElementById('edit-ing-medio').value=r.medio;
+  document.getElementById('edit-ing-monto').value=r.monto;
+  document.getElementById('edit-ing-fiel').value=r.fiel||'';
+  document.getElementById('edit-ing-comp').value=r.comp||'';
+  document.getElementById('edit-ing-desc').value=r.desc||'';
+  document.getElementById('modal-edit-ing').classList.add('open');
+}
+function confirmarEditIngreso(){
+  const id=parseInt(document.getElementById('edit-ing-id').value);
+  const fecha=document.getElementById('edit-ing-fecha').value;
+  const monto=document.getElementById('edit-ing-monto').value;
+  if(!fecha||!monto){toast('Completá fecha y monto',true);return;}
+  const idx=db.ingresos.findIndex(x=>x.id===id);if(idx<0)return;
+  db.ingresos[idx]={...db.ingresos[idx],fecha,tipo:document.getElementById('edit-ing-tipo').value,medio:document.getElementById('edit-ing-medio').value,monto:parseFloat(monto),fiel:document.getElementById('edit-ing-fiel').value,comp:document.getElementById('edit-ing-comp').value,desc:document.getElementById('edit-ing-desc').value};
+  saveDB();document.getElementById('modal-edit-ing').classList.remove('open');
+  poblarFiltroMeses();renderIngresos();renderCaja();toast('Ingreso actualizado');
+}
+
+// ---- EDITAR EGRESO ----
+function editarEgreso(id){
+  if(!hasPerm('editar')){toast('Sin permiso',true);return;}
+  const r=db.egresos.find(x=>x.id===id);if(!r)return;
+  poblarSelectCatsEgreso('edit-egr-cat',r.cat);
+  document.getElementById('edit-egr-id').value=id;
+  document.getElementById('edit-egr-fecha').value=r.fecha;
+  document.getElementById('edit-egr-medio').value=r.medio;
+  document.getElementById('edit-egr-monto').value=r.monto;
+  document.getElementById('edit-egr-benef').value=r.benef||'';
+  document.getElementById('edit-egr-comp').value=r.comp||'';
+  document.getElementById('edit-egr-desc').value=r.desc||'';
+  document.getElementById('modal-edit-egr').classList.add('open');
+}
+function confirmarEditEgreso(){
+  const id=parseInt(document.getElementById('edit-egr-id').value);
+  const fecha=document.getElementById('edit-egr-fecha').value;
+  const monto=document.getElementById('edit-egr-monto').value;
+  if(!fecha||!monto){toast('Completá fecha y monto',true);return;}
+  const idx=db.egresos.findIndex(x=>x.id===id);if(idx<0)return;
+  db.egresos[idx]={...db.egresos[idx],fecha,cat:document.getElementById('edit-egr-cat').value,medio:document.getElementById('edit-egr-medio').value,monto:parseFloat(monto),benef:document.getElementById('edit-egr-benef').value,comp:document.getElementById('edit-egr-comp').value,desc:document.getElementById('edit-egr-desc').value};
+  saveDB();document.getElementById('modal-edit-egr').classList.remove('open');
+  poblarFiltroMeses();renderEgresos();renderCaja();toast('Egreso actualizado');
+}
+
+// ---- EDITAR FIEL ----
+function editarFiel(id){
+  if(!hasPerm('editar')){toast('Sin permiso',true);return;}
+  const f=db.fieles.find(x=>x.id===id);if(!f)return;
+  poblarSelectMinisterios('edit-fiel-ministerio',f.ministerio||'');
+  document.getElementById('edit-fiel-id').value=id;
+  document.getElementById('edit-fiel-num').value=f.num;
+  document.getElementById('edit-fiel-nombre').value=f.nombre;
+  document.getElementById('edit-fiel-dni').value=f.dni||'';
+  document.getElementById('edit-fiel-tel').value=f.tel||'';
+  document.getElementById('edit-fiel-email').value=f.email||'';
+  document.getElementById('edit-fiel-dir').value=f.dir||'';
+  document.getElementById('edit-fiel-nacimiento').value=f.nacimiento||f.bautismo||'';
+  document.getElementById('edit-fiel-ingreso').value=f.ingreso||'';
+  document.getElementById('edit-fiel-estado').value=f.estado||'activo';
+  document.getElementById('edit-fiel-compromiso').value=f.compromiso||'';
+  document.getElementById('edit-fiel-notas').value=f.notas||'';
+  document.getElementById('modal-edit-fiel').classList.add('open');
+}
+function confirmarEditFiel(){
+  const id=parseInt(document.getElementById('edit-fiel-id').value);
+  const num=document.getElementById('edit-fiel-num').value;
+  const nombre=document.getElementById('edit-fiel-nombre').value;
+  if(!num||!nombre){toast('Completá número y nombre',true);return;}
+  const dup=db.fieles.find(f=>String(f.num)===String(num)&&f.id!==id);
+  if(dup){toast('Ese número ya existe en otro fiel',true);return;}
+  const idx=db.fieles.findIndex(f=>f.id===id);if(idx<0)return;
+  db.fieles[idx]={...db.fieles[idx],num:parseInt(num),nombre,dni:document.getElementById('edit-fiel-dni').value,tel:document.getElementById('edit-fiel-tel').value,email:document.getElementById('edit-fiel-email').value,dir:document.getElementById('edit-fiel-dir').value,nacimiento:document.getElementById('edit-fiel-nacimiento').value,ingreso:document.getElementById('edit-fiel-ingreso').value,estado:document.getElementById('edit-fiel-estado').value,ministerio:document.getElementById('edit-fiel-ministerio').value,compromiso:document.getElementById('edit-fiel-compromiso').value,notas:document.getElementById('edit-fiel-notas').value};
+  saveDB();document.getElementById('modal-edit-fiel').classList.remove('open');renderFieles();toast('Fiel actualizado');
+}
+
+// ---- USUARIOS ----
+function renderUsuarios(){
+  const us=getUsuarios();
+  const tbody=document.getElementById('tbody-usuarios');if(!tbody)return;
+  const rolLabels={admin:'Administrador',tesorero:'Tesorero',visor:'Visor'};
+  const rolCls={admin:'role-admin',tesorero:'role-tesorero',visor:'role-visor'};
+  tbody.innerHTML=us.length?us.map(u=>{
+    const permsEf=getPermsEfectivos(u);
+    const tieneCustom=!!u.permsCustom;
+    const permsTooltip=Object.entries(PERM_LABELS).map(([k,l])=>`${permsEf[k]?'✅':'❌'} ${l}`).join('\n');
+    return`<tr>
+    <td><b>${u.username}</b></td>
+    <td>${u.nombre}</td>
+    <td>
+      <span class="role-badge ${rolCls[u.rol]||'role-visor'}">${rolLabels[u.rol]||u.rol}</span>
+      ${tieneCustom?`<span title="Permisos personalizados activos" style="margin-left:4px;cursor:help;font-size:11px;background:#fff3e0;color:#f57c00;border:1px solid #ffe0b2;border-radius:8px;padding:1px 6px;font-weight:700">⚡ Custom</span>`:''}
+    </td>
+    <td>
+      <button class="btn btn-sm btn-outline" onclick="verPermisos(${u.id})" title="${permsTooltip}" style="margin-right:4px">🔒 Permisos</button>
+      ${u.username!=='admin'||us.filter(x=>x.rol==='admin').length>1?`<button class="btn btn-sm btn-edit" onclick="editarUsuario(${u.id})">✏️ Editar</button><button class="btn btn-sm btn-danger" onclick="eliminarUsuario(${u.id})">×</button>`:'<span style="font-size:11px;color:var(--text2)">Admin principal</span>'}
+    </td>
+  </tr>`;}).join(''):'<tr><td colspan="4" class="empty-state">Sin usuarios</td></tr>';
+}
+function verPermisos(id){
+  const us=getUsuarios();const u=us.find(x=>x.id===id);if(!u)return;
+  const perms=getPermsEfectivos(u);
+  const lineas=Object.entries(PERM_LABELS).map(([k,l])=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--sky-light)"><span style="font-size:16px">${perms[k]?'✅':'❌'}</span><span style="font-size:13px">${l}</span></div>`).join('');
+  const modal=document.createElement('div');
+  modal.className='modal-overlay open';
+  modal.innerHTML=`<div class="modal"><div class="modal-title">🔒 Permisos de ${u.nombre}</div><div style="margin-bottom:4px;font-size:12px;color:var(--text2)">Rol: <b>${u.rol}</b>${u.permsCustom?' · <span style="color:#f57c00">Con permisos personalizados</span>':''}</div>${lineas}<div class="btn-row" style="margin-top:16px"><button class="btn btn-primary btn-sm" onclick="editarUsuario(${id});this.closest('.modal-overlay').remove()">✏️ Editar permisos</button><button class="btn btn-outline btn-sm" onclick="this.closest('.modal-overlay').remove()">Cerrar</button></div></div>`;
+  document.body.appendChild(modal);
+}
+function guardarUsuario(){
+  if(!hasPerm('usuarios')){toast('Sin permiso',true);return;}
+  const nombre=document.getElementById('u-nombre').value.trim();
+  const username=document.getElementById('u-user').value.trim().toLowerCase();
+  const pass=document.getElementById('u-pass').value;
+  const rol=document.getElementById('u-rol').value;
+  if(!nombre||!username){toast('Completá nombre y usuario',true);return;}
+  if(!pass||pass.length<4){toast('Contraseña mínimo 4 caracteres',true);return;}
+  const us=getUsuarios();
+  if(us.find(u=>u.username===username)){toast('Ese nombre de usuario ya existe',true);return;}
+  us.push({id:Date.now(),nombre,username,pass,rol});
+  saveUsuarios(us);toggleEl('form-usuario');
+  ['u-nombre','u-user','u-pass'].forEach(id=>document.getElementById(id).value='');
+  renderUsuarios();toast('Usuario creado');
+}
+function editarUsuario(id){
+  const us=getUsuarios();const u=us.find(x=>x.id===id);if(!u)return;
+  document.getElementById('edit-user-id').value=id;
+  document.getElementById('edit-u-nombre').value=u.nombre;
+  document.getElementById('edit-u-rol').value=u.rol;
+  document.getElementById('edit-u-pass').value='';
+  // Permisos: si tiene permsCustom, mostrar personalizados; sino, usar rol base
+  const usaRolBase=!u.permsCustom;
+  document.getElementById('perm-usar-rol-base').checked=usaRolBase;
+  actualizarCheckboxsPermisos(u.permsCustom||null);
+  document.getElementById('modal-edit-user').classList.add('open');
+}
+function actualizarCheckboxsPermisos(customPerms){
+  const rol=document.getElementById('edit-u-rol').value;
+  const base=PERMS_BASE[rol]||{};
+  const usaBase=document.getElementById('perm-usar-rol-base').checked;
+  const grid=document.getElementById('perms-custom-grid');
+  grid.style.opacity=usaBase?'0.45':'1';
+  grid.innerHTML=Object.keys(PERM_LABELS).map(perm=>{
+    const baseVal=base[perm]||false;
+    const efectivoVal=customPerms&&typeof customPerms[perm]!=='undefined'?customPerms[perm]:baseVal;
+    const difiere=!usaBase&&efectivoVal!==baseVal;
+    return`<label style="display:flex;align-items:center;gap:7px;cursor:${usaBase?'default':'pointer'};font-size:12px;padding:6px 8px;border-radius:7px;border:1px solid var(--sky-mid);background:${usaBase?'var(--bg2)':'#fff'}">
+      <input type="checkbox" id="perm-${perm}" ${efectivoVal?'checked':''} ${usaBase?'disabled':''} style="width:15px;height:15px;accent-color:var(--primary)">
+      <span>${difiere?'⚡ ':''}<b style="color:var(--text)">${PERM_LABELS[perm]}</b></span>
+    </label>`;
+  }).join('');
+}
+function toggleUsarRolBase(){
+  const usaBase=document.getElementById('perm-usar-rol-base').checked;
+  if(usaBase){
+    // Al volver a rol base, resetear checkboxes al valor base
+    actualizarCheckboxsPermisos(null);
+  } else {
+    // Mantener valores actuales (efectivos del rol)
+    const rol=document.getElementById('edit-u-rol').value;
+    actualizarCheckboxsPermisos(PERMS_BASE[rol]||{});
+  }
+}
+function confirmarEditUsuario(){
+  const id=parseInt(document.getElementById('edit-user-id').value);
+  const nombre=document.getElementById('edit-u-nombre').value.trim();
+  const rol=document.getElementById('edit-u-rol').value;
+  const newPass=document.getElementById('edit-u-pass').value;
+  if(!nombre){toast('Completá el nombre',true);return;}
+  if(newPass&&newPass.length<4){toast('Contraseña mínimo 4 caracteres',true);return;}
+  // Leer permisos personalizados
+  const usaBase=document.getElementById('perm-usar-rol-base').checked;
+  let permsCustom=null;
+  if(!usaBase){
+    permsCustom={};
+    Object.keys(PERM_LABELS).forEach(perm=>{
+      const cb=document.getElementById('perm-'+perm);
+      if(cb)permsCustom[perm]=cb.checked;
+    });
+  }
+  const us=getUsuarios();const idx=us.findIndex(u=>u.id===id);if(idx<0)return;
+  us[idx]={...us[idx],nombre,rol,permsCustom};
+  if(newPass)us[idx].pass=newPass;
+  saveUsuarios(us);
+  document.getElementById('modal-edit-user').classList.remove('open');
+  if(currentUser&&currentUser.id===id){currentUser={...currentUser,nombre,rol,permsCustom};document.getElementById('nav-user-label').textContent=`👤 ${nombre}`;}
+  renderUsuarios();toast('Usuario actualizado');
+}
+function eliminarUsuario(id){
+  if(!hasPerm('usuarios')){toast('Sin permiso',true);return;}
+  if(currentUser&&currentUser.id===id){toast('No podés eliminar tu propio usuario',true);return;}
+  const us=getUsuarios();
+  const u=us.find(x=>x.id===id);
+  if(u&&u.rol==='admin'&&us.filter(x=>x.rol==='admin').length<=1){toast('Debe haber al menos un administrador',true);return;}
+  if(!confirm(`¿Eliminar usuario "${u?.nombre}"?`))return;
+  saveUsuarios(us.filter(x=>x.id!==id));renderUsuarios();toast('Usuario eliminado');
+}
+
+// ---- CAMBIO DE CONTRASEÑA desde modal ----
+function confirmarCambioPassModal(){
+  const act=document.getElementById('m-pass-actual').value;
+  const nva=document.getElementById('m-pass-nueva').value;
+  const conf=document.getElementById('m-pass-conf').value;
+  const err=document.getElementById('m-pass-err');
+  if(!currentUser){err.textContent='Sin sesión activa';err.style.display='block';return;}
+  if(act!==currentUser.pass){err.textContent='Contraseña actual incorrecta';err.style.display='block';return;}
+  if(!nva||nva.length<4){err.textContent='La nueva contraseña debe tener al menos 4 caracteres';err.style.display='block';return;}
+  if(nva!==conf){err.textContent='Las contraseñas no coinciden';err.style.display='block';return;}
+  const us=getUsuarios();const idx=us.findIndex(u=>u.id===currentUser.id);if(idx>=0){us[idx].pass=nva;saveUsuarios(us);currentUser.pass=nva;}
+  document.getElementById('modal-pass').classList.remove('open');
+  ['m-pass-actual','m-pass-nueva','m-pass-conf'].forEach(id=>document.getElementById(id).value='');
+  err.style.display='none';toast('Contraseña actualizada');
+}
+
+// ---- ESTADÍSTICAS ----
+let chartRefs={};
+function destroyCharts(){Object.values(chartRefs).forEach(c=>{try{c.destroy();}catch(e){}});chartRefs={};}
+function initEstadisticas(){
+  const anios=[...new Set([...db.ingresos,...db.egresos].map(x=>x.fecha.slice(0,4)).filter(Boolean))].sort().reverse();
+  const curY=new Date().getFullYear().toString();
+  const selA=document.getElementById('est-anio');const selM=document.getElementById('est-mes');
+  if(selA){const prevA=selA.value;selA.innerHTML=anios.length?anios.map(a=>`<option value="${a}">${a}</option>`):`<option value="${curY}">${curY}</option>`;if(prevA&&anios.includes(prevA))selA.value=prevA;}
+  if(selM){const prevM=selM.value;selM.innerHTML='<option value="">— Año completo —</option>'+MESES.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');if(prevM)selM.value=prevM;}
+  renderPresupuestoForm();renderEstadisticas();
+}
+function renderEstadisticas(){
+  destroyCharts();
+  const anio=document.getElementById('est-anio')?.value||new Date().getFullYear().toString();
+  const mes=document.getElementById('est-mes')?.value||'';
+  const prefix=mes?`${anio}-${mes}`:anio;
+  const filterFn=x=>mes?x.fecha.startsWith(prefix):x.fecha.startsWith(anio);
+  const ingresos=db.ingresos.filter(filterFn);const egresos=db.egresos.filter(filterFn);
+  const totalIng=ingresos.reduce((a,b)=>a+Number(b.monto),0);
+  const totalEgr=egresos.reduce((a,b)=>a+Number(b.monto),0);
+  const balance=totalIng-totalEgr;
+  document.getElementById('est-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Total ingresos</div><div class="metric-value green">${fmt(totalIng)}</div></div>
+    <div class="metric"><div class="metric-label">Total egresos</div><div class="metric-value red">${fmt(totalEgr)}</div></div>
+    <div class="metric"><div class="metric-label">Balance neto</div><div class="metric-value ${balance>=0?'blue':'red'}">${fmt(balance)}</div></div>
+    <div class="metric"><div class="metric-label">Promedio mensual ing.</div><div class="metric-value green">${fmt(mes?totalIng:totalIng/12)}</div></div>
+  `;
+  const mesesKeys=mes?[prefix]:[...Array(12)].map((_,i)=>`${anio}-${String(i+1).padStart(2,'0')}`);
+  const ingPorMes=mesesKeys.map(k=>ingresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0));
+  const egrPorMes=mesesKeys.map(k=>egresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0));
+  const labMeses=mesesKeys.map(k=>{const[,m]=k.split('-');return MESES[parseInt(m)-1].slice(0,3);});
+  const ctx1=document.getElementById('chart-ing-egr');
+  if(ctx1)chartRefs.ingEgr=new Chart(ctx1,{type:'bar',data:{labels:labMeses,datasets:[{label:'Ingresos',data:ingPorMes,backgroundColor:'rgba(46,125,50,0.75)',borderRadius:4},{label:'Egresos',data:egrPorMes,backgroundColor:'rgba(198,40,40,0.75)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'top'}},scales:{y:{ticks:{callback:v=>'$'+Number(v).toLocaleString('es-AR')}}}}});
+  const tiposIng=getTiposIngreso();const tiposData=tiposIng.map(t=>ingresos.filter(x=>x.tipo===t).reduce((a,b)=>a+Number(b.monto),0));
+  const tiposFil=tiposIng.filter((_,i)=>tiposData[i]>0);const tiposDataFil=tiposData.filter(v=>v>0);
+  const ctx2=document.getElementById('chart-ing-tipo');
+  const colores=['#2e7d32','#1976a8','#f57c00','#7b1fa2','#00838f','#c62828','#5c6bc0','#00838f','#78909c','#e67e22','#27ae60','#2980b9'];
+  if(ctx2&&tiposFil.length)chartRefs.ingTipo=new Chart(ctx2,{type:'doughnut',data:{labels:tiposFil,datasets:[{data:tiposDataFil,backgroundColor:colores,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'bottom'}}}});
+  const cats=getCatsEgreso();const catsData=cats.map(c=>egresos.filter(x=>x.cat===c).reduce((a,b)=>a+Number(b.monto),0));
+  const catsFil=cats.filter((_,i)=>catsData[i]>0);const catsDataFil=catsData.filter(v=>v>0);
+  const ctx3=document.getElementById('chart-egr-cat');
+  if(ctx3&&catsFil.length)chartRefs.egrCat=new Chart(ctx3,{type:'doughnut',data:{labels:catsFil,datasets:[{data:catsDataFil,backgroundColor:colores,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'bottom'}}}});
+  const allMeses=[...new Set([...ingresos,...egresos].map(x=>mesKey(x.fecha)).filter(Boolean))].sort();
+  let acum=0;
+  const balanceAcum=allMeses.map(k=>{const i=ingresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0);const e=egresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0);acum+=i-e;return acum;});
+  const labBal=allMeses.map(k=>{const[,m]=k.split('-');return MESES[parseInt(m)-1].slice(0,3)+' '+k.slice(2,4);});
+  const ctx4=document.getElementById('chart-balance');
+  if(ctx4&&allMeses.length)chartRefs.balance=new Chart(ctx4,{type:'line',data:{labels:labBal,datasets:[{label:'Balance acumulado',data:balanceAcum,borderColor:'#1976a8',backgroundColor:'rgba(25,118,168,0.1)',fill:true,tension:0.3,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'top'}},scales:{y:{ticks:{callback:v=>'$'+Number(v).toLocaleString('es-AR')}}}}});
+  const medios=['efectivo','transferencia','cheque','debito'];const mediosLabels=['Efectivo','Transferencia','Cheque','Débito'];
+  const mediosData=medios.map(m=>ingresos.filter(x=>x.medio===m).reduce((a,b)=>a+Number(b.monto),0));
+  const mediosFil=mediosLabels.filter((_,i)=>mediosData[i]>0);const mediosDataFil=mediosData.filter(v=>v>0);
+  const ctx5=document.getElementById('chart-medio-ing');
+  if(ctx5&&mediosFil.length)chartRefs.medioIng=new Chart(ctx5,{type:'pie',data:{labels:mediosFil,datasets:[{data:mediosDataFil,backgroundColor:['#2e7d32','#1976a8','#f57c00','#7b1fa2'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'bottom'}}}});
+  const tablaDiv=document.getElementById('est-medio-ing-tabla');
+  if(tablaDiv)tablaDiv.innerHTML=mediosFil.length?`<table><thead><tr><th>Medio</th><th>Total</th><th>%</th></tr></thead><tbody>${mediosFil.map((m,i)=>`<tr><td>${m}</td><td style="color:var(--success)">${fmt(mediosDataFil[i])}</td><td>${totalIng>0?Math.round(mediosDataFil[i]/totalIng*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="empty-state">Sin datos</p>';
+  const fielesMap={};ingresos.forEach(x=>{if(x.fiel){if(!fielesMap[x.fiel])fielesMap[x.fiel]=0;fielesMap[x.fiel]+=Number(x.monto);}});
+  const top5=Object.entries(fielesMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topDiv=document.getElementById('est-top-fieles');
+  if(topDiv)topDiv.innerHTML=top5.length?`<table><thead><tr><th>Nro.</th><th>Nombre</th><th>Total</th><th>%</th></tr></thead><tbody>${top5.map(([num,tot])=>{const info=db.fieles.find(f=>String(f.num)===String(num));const pct=totalIng>0?Math.round(tot/totalIng*100):0;return`<tr><td><span class="fiel-num">#${String(num).padStart(3,'0')}</span></td><td>${info?info.nombre:'—'}</td><td style="font-weight:700;color:var(--success)">${fmt(tot)}</td><td>${pct}%</td></tr>`;}).join('')}</tbody></table>`:'<p class="empty-state">Sin aportes con número de fiel</p>';
+  renderPresupuesto(anio,mes);
+}
+function getPresupuesto(){try{const d=localStorage.getItem('ig_presupuesto');return d?JSON.parse(d):{};}catch(e){return{};}}
+function savePresupuesto(p){try{localStorage.setItem('ig_presupuesto',JSON.stringify(p));}catch(e){}}
+function renderPresupuestoForm(){
+  const p=getPresupuesto();const cats=getCatsEgreso();const div=document.getElementById('presupuesto-inputs');
+  if(div)div.innerHTML=cats.map(c=>`<div class="form-group"><label>${c}</label><input type="number" id="pres-${btoa(c).replace(/=/g,'')}" placeholder="0.00" step="0.01" value="${p[c]||''}"></div>`).join('');
+}
+function guardarPresupuesto(){
+  if(!hasPerm('config')){toast('Sin permiso',true);return;}
+  const cats=getCatsEgreso();const p={};
+  cats.forEach(c=>{const k='pres-'+btoa(c).replace(/=/g,'');const v=parseFloat(document.getElementById(k)?.value||0);if(v>0)p[c]=v;});
+  savePresupuesto(p);toggleEl('form-presupuesto');toast('Presupuesto guardado');renderEstadisticas();
+}
+function renderPresupuesto(anio,mes){
+  const p=getPresupuesto();const prefix=mes?`${anio}-${mes}`:anio;
+  const filterFn=x=>mes?x.fecha.startsWith(prefix):x.fecha.startsWith(anio);
+  const egresos=db.egresos.filter(filterFn);const cats=getCatsEgreso();
+  const withBudget=cats.filter(c=>p[c]>0);const div=document.getElementById('est-presupuesto');if(!div)return;
+  if(!withBudget.length){div.innerHTML='<p style="color:var(--text2);font-size:13px">No hay presupuestos definidos. Hacé clic en "+ Editar" para agregar.</p>';return;}
+  div.innerHTML=withBudget.map(c=>{
+    const gastado=egresos.filter(x=>x.cat===c).reduce((a,b)=>a+Number(b.monto),0);
+    const pct=Math.min(Math.round(gastado/p[c]*100),100);const cls=pct<70?'budget-ok':pct<100?'budget-warn':'budget-over';
+    return`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px"><span>${c}</span><span>${fmt(gastado)} / <b>${fmt(p[c])}</b> <span style="font-size:11px;color:var(--text2)">(${Math.round(gastado/p[c]*100)}%)</span></span></div><div class="budget-bar"><div class="budget-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+
+function imprimirEstadisticas(){
+  const anio=document.getElementById('est-anio')?.value||new Date().getFullYear().toString();
+  const mes=document.getElementById('est-mes')?.value||'';
+  const prefix=mes?`${anio}-${mes}`:anio;
+  const filterFn=x=>mes?x.fecha.startsWith(prefix):x.fecha.startsWith(anio);
+  const ingresos=db.ingresos.filter(filterFn);const egresos=db.egresos.filter(filterFn);
+  const totalIng=ingresos.reduce((a,b)=>a+Number(b.monto),0);
+  const totalEgr=egresos.reduce((a,b)=>a+Number(b.monto),0);
+  const balance=totalIng-totalEgr;
+  const periodoLabel=mes?`${MESES[parseInt(mes)-1]} ${anio}`:anio;
+  const logoHTML=cfg.logo?`<img src="${cfg.logo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-right:16px">`:'<div style="width:60px;height:60px;border-radius:50%;background:#daeef9;display:flex;align-items:center;justify-content:center;font-size:30px;margin-right:16px;color:#1976a8">✝</div>';
+  // Ingresos por tipo
+  const tiposIng=getTiposIngreso();const tiposData=tiposIng.map(t=>ingresos.filter(x=>x.tipo===t).reduce((a,b)=>a+Number(b.monto),0));
+  const tiposFil=tiposIng.filter((_,i)=>tiposData[i]>0);const tiposDataFil=tiposData.filter(v=>v>0);
+  // Egresos por cat
+  const cats=getCatsEgreso();const catsData=cats.map(c=>egresos.filter(x=>x.cat===c).reduce((a,b)=>a+Number(b.monto),0));
+  const catsFil=cats.filter((_,i)=>catsData[i]>0);const catsDataFil=catsData.filter(v=>v>0);
+  // Medios de pago
+  const medios=['efectivo','transferencia','cheque','debito'];const mediosLabels=['Efectivo','Transferencia','Cheque','Débito'];
+  const mediosData=medios.map(m=>ingresos.filter(x=>x.medio===m).reduce((a,b)=>a+Number(b.monto),0));
+  // Top fieles
+  const fielesMap={};ingresos.forEach(x=>{if(x.fiel){if(!fielesMap[x.fiel])fielesMap[x.fiel]=0;fielesMap[x.fiel]+=Number(x.monto);}});
+  const top5=Object.entries(fielesMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  // Ingresos vs egresos por mes
+  const mesesKeys=mes?[prefix]:[...Array(12)].map((_,i)=>`${anio}-${String(i+1).padStart(2,'0')}`);
+  const ingPorMes=mesesKeys.map(k=>ingresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0));
+  const egrPorMes=mesesKeys.map(k=>egresos.filter(x=>mesKey(x.fecha)===k).reduce((a,b)=>a+Number(b.monto),0));
+  const mesRowsData=mesesKeys.filter((_,i)=>ingPorMes[i]>0||egrPorMes[i]>0).map((k,_,arr)=>{
+    const idx=mesesKeys.indexOf(k);const[,m]=k.split('-');const saldo=ingPorMes[idx]-egrPorMes[idx];
+    return`<tr><td>${MESES[parseInt(m)-1]}</td><td style="color:#2e7d32">$${ingPorMes[idx].toLocaleString('es-AR',{minimumFractionDigits:2})}</td><td style="color:#c62828">$${egrPorMes[idx].toLocaleString('es-AR',{minimumFractionDigits:2})}</td><td style="color:${saldo>=0?'#1976a8':'#c62828'};font-weight:700">$${saldo.toLocaleString('es-AR',{minimumFractionDigits:2})}</td></tr>`;
+  }).join('');
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Estadísticas ${periodoLabel}</title>
+  <style>body{font-family:Georgia,serif;padding:28px;color:#0d2d3d;font-size:12px}.header{display:flex;align-items:center;border-bottom:3px solid #1976a8;padding-bottom:14px;margin-bottom:16px}.header-info h1{font-size:18px;font-weight:700;color:#1976a8;margin:0 0 3px}.header-info p{margin:2px 0;color:#546e7a;font-size:11px}.resumen{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap}.box{padding:12px 18px;border:1px solid #b3dff0;border-radius:8px;background:#edf6fb}.box span{font-size:10px;color:#546e7a;display:block;text-transform:uppercase}.box b{font-size:20px;display:block;margin-top:3px}h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1976a8;margin:20px 0 8px;border-bottom:1px solid #b3dff0;padding-bottom:5px}.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px}table{width:100%;border-collapse:collapse;margin-bottom:12px}th{background:#edf6fb;padding:6px 8px;text-align:left;border-bottom:2px solid #b3dff0;font-size:10px;text-transform:uppercase;color:#1976a8}td{padding:6px 8px;border-bottom:0.5px solid #daeef9;font-size:11px}.green{color:#2e7d32}.red{color:#c62828}.blue{color:#1976a8}.footer{text-align:center;font-size:11px;color:#90a4ae;margin-top:20px;border-top:1px solid #b3dff0;padding-top:10px}@media print{body{padding:12px}.cols2{grid-template-columns:1fr 1fr}}</style></head><body>
+  <div class="header">${logoHTML}<div class="header-info"><h1>${cfg.nombre||'Finanzas Iglesia'}</h1>${cfg.dir?`<p>${cfg.dir}</p>`:''}<p style="color:#1976a8;font-weight:700;margin-top:4px">📊 Estadísticas Financieras — ${periodoLabel}</p></div></div>
+  <div class="resumen">
+    <div class="box"><span>Total ingresos</span><b class="green">$${totalIng.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div>
+    <div class="box" style="background:#ffebee"><span>Total egresos</span><b class="red">$${totalEgr.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div>
+    <div class="box"><span>Balance neto</span><b class="${balance>=0?'blue':'red'}">$${balance.toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div>
+    <div class="box"><span>Promedio mensual ing.</span><b class="green">$${(mes?totalIng:totalIng/12).toLocaleString('es-AR',{minimumFractionDigits:2})}</b></div>
+  </div>
+  ${mesRowsData?`<h2>Ingresos vs Egresos por mes</h2><table><thead><tr><th>Mes</th><th>Ingresos</th><th>Egresos</th><th>Balance</th></tr></thead><tbody>${mesRowsData}</tbody></table>`:''}
+  <div class="cols2">
+    ${tiposFil.length?`<div><h2>Distribución de ingresos por tipo</h2><table><thead><tr><th>Tipo</th><th>Total</th><th>%</th></tr></thead><tbody>${tiposFil.map((t,i)=>`<tr><td>${t}</td><td class="green">$${tiposDataFil[i].toLocaleString('es-AR',{minimumFractionDigits:2})}</td><td>${totalIng>0?Math.round(tiposDataFil[i]/totalIng*100):0}%</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${catsFil.length?`<div><h2>Egresos por categoría</h2><table><thead><tr><th>Categoría</th><th>Total</th><th>%</th></tr></thead><tbody>${catsFil.map((c,i)=>`<tr><td>${c}</td><td class="red">$${catsDataFil[i].toLocaleString('es-AR',{minimumFractionDigits:2})}</td><td>${totalEgr>0?Math.round(catsDataFil[i]/totalEgr*100):0}%</td></tr>`).join('')}</tbody></table></div>`:''}
+  </div>
+  <div class="cols2">
+    <div><h2>Medio de pago — Ingresos</h2><table><thead><tr><th>Medio</th><th>Total</th><th>%</th></tr></thead><tbody>${medios.map((m,i)=>mediosData[i]>0?`<tr><td>${mediosLabels[i]}</td><td class="green">$${mediosData[i].toLocaleString('es-AR',{minimumFractionDigits:2})}</td><td>${totalIng>0?Math.round(mediosData[i]/totalIng*100):0}%</td></tr>`:'').join('')||'<tr><td colspan="3" style="text-align:center;color:#90a4ae">Sin datos</td></tr>'}</tbody></table></div>
+    ${top5.length?`<div><h2>Top 5 fieles aportantes</h2><table><thead><tr><th>Nro.</th><th>Nombre</th><th>Total</th><th>%</th></tr></thead><tbody>${top5.map(([num,tot])=>{const info=db.fieles.find(f=>String(f.num)===String(num));return`<tr><td>#${String(num).padStart(3,'0')}</td><td>${info?info.nombre:'—'}</td><td class="green" style="font-weight:700">$${Number(tot).toLocaleString('es-AR',{minimumFractionDigits:2})}</td><td>${totalIng>0?Math.round(tot/totalIng*100):0}%</td></tr>`;}).join('')}</tbody></table></div>`:''}
+  </div>
+  <div class="footer">Generado el ${new Date().toLocaleDateString('es-AR')} — ${cfg.nombre||'Sistema de Finanzas Iglesia'}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();toast('Estadísticas listas para imprimir');
+}
+
+// ---- INIT ----
+loadAll();
+initUsuarios();
+// Mostrar splash, luego login al hacer clic
+document.addEventListener('DOMContentLoaded',()=>{
+  // update splash logo if configured
+  updateLoginLogo();
+  const n=cfg.nombre||'SENDA DE VIDA LA RIOJA';
+  document.getElementById('splash-title').textContent=n;
+  document.getElementById('login-iglesia-name').textContent=n;
+});
+</script>
+</body>
+</html>
